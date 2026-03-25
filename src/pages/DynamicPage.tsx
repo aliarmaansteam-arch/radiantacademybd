@@ -1,0 +1,102 @@
+import { useParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { Loader2 } from "lucide-react";
+import NotFound from "./NotFound";
+import { motion } from "framer-motion";
+
+type ContentBlock = {
+  id: string;
+  type: "text" | "image" | "text_image" | "gallery";
+  text?: string;
+  imageUrl?: string;
+  imagePosition?: "left" | "right";
+  images?: string[];
+};
+
+function parseBlocks(content: string | null): ContentBlock[] {
+  if (!content) return [];
+  try {
+    const parsed = JSON.parse(content);
+    if (Array.isArray(parsed)) return parsed;
+  } catch {}
+  return content ? [{ id: "1", type: "text", text: content }] : [];
+}
+
+export default function DynamicPage() {
+  const { slug } = useParams();
+
+  const { data: page, isLoading } = useQuery({
+    queryKey: ["static_page", slug],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("static_pages")
+        .select("*")
+        .eq("slug", slug!)
+        .eq("is_published", true)
+        .single();
+      return data;
+    },
+    enabled: !!slug,
+  });
+
+  if (isLoading) return <div className="flex justify-center py-24"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+  if (!page) return <NotFound />;
+
+  const blocks = parseBlocks(page.content);
+
+  return (
+    <div>
+      <section className="section-padding bg-gradient-to-b from-primary/5 to-background">
+        <div className="container mx-auto text-center">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+            <h1 className="font-display text-4xl md:text-5xl font-bold mb-4">{page.title}</h1>
+          </motion.div>
+        </div>
+      </section>
+
+      <section className="section-padding">
+        <div className="container mx-auto max-w-4xl space-y-12">
+          {blocks.map((block, i) => (
+            <motion.div
+              key={block.id}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.05 }}
+            >
+              {block.type === "text" && (
+                <div className="prose prose-lg max-w-none dark:prose-invert whitespace-pre-wrap">
+                  {block.text}
+                </div>
+              )}
+              {block.type === "image" && block.imageUrl && (
+                <img src={block.imageUrl} alt="" className="w-full rounded-2xl" />
+              )}
+              {block.type === "text_image" && (
+                <div className={`grid grid-cols-1 md:grid-cols-2 gap-8 items-center ${block.imagePosition === "left" ? "" : ""}`}>
+                  {block.imagePosition === "left" && block.imageUrl && (
+                    <img src={block.imageUrl} alt="" className="w-full rounded-2xl" />
+                  )}
+                  <div className="prose prose-lg max-w-none dark:prose-invert whitespace-pre-wrap">
+                    {block.text}
+                  </div>
+                  {block.imagePosition !== "left" && block.imageUrl && (
+                    <img src={block.imageUrl} alt="" className="w-full rounded-2xl" />
+                  )}
+                </div>
+              )}
+              {block.type === "gallery" && (
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  {(block.images || []).filter(Boolean).map((img, idx) => (
+                    <img key={idx} src={img} alt="" className="w-full rounded-xl aspect-square object-cover" />
+                  ))}
+                </div>
+              )}
+            </motion.div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Facebook, Instagram, Linkedin, Youtube, GraduationCap } from "lucide-react";
+import { Facebook, Instagram, Linkedin, Youtube, GraduationCap, MessageCircle } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -8,6 +8,7 @@ const socialIcons: Record<string, React.ComponentType<{ className?: string }>> =
   instagram: Instagram,
   linkedin: Linkedin,
   youtube: Youtube,
+  whatsapp: MessageCircle,
 };
 
 export function Footer() {

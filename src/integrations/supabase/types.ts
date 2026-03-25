@@ -1151,6 +1151,7 @@ export type Database = {
         | "youtube"
         | "twitter"
         | "tiktok"
+        | "whatsapp"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1291,6 +1292,7 @@ export const Constants = {
         "youtube",
         "twitter",
         "tiktok",
+        "whatsapp",
       ],
     },
   },

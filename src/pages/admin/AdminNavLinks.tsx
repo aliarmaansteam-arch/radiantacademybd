@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { UrlSuggestInput } from "@/components/ui/url-suggest-input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Plus, Pencil, Trash2, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -89,7 +90,7 @@ export default function AdminNavLinks() {
           <DialogHeader><DialogTitle>{editing ? "Edit" : "Add"} Nav Link</DialogTitle></DialogHeader>
           <form onSubmit={e => { e.preventDefault(); save.mutate(); }} className="space-y-4">
             <div><Label>Label</Label><Input value={form.label} onChange={e => setForm(p => ({ ...p, label: e.target.value }))} required /></div>
-            <div><Label>Path</Label><Input value={form.path} onChange={e => setForm(p => ({ ...p, path: e.target.value }))} required placeholder="/about" /></div>
+            <div><Label>Path</Label><UrlSuggestInput value={form.path} onChange={v => setForm(p => ({ ...p, path: v }))} required /></div>
             <div><Label>Sort Order</Label><Input type="number" value={form.sort_order} onChange={e => setForm(p => ({ ...p, sort_order: parseInt(e.target.value) || 0 }))} /></div>
             <div className="flex items-center gap-2"><Switch checked={form.is_visible} onCheckedChange={v => setForm(p => ({ ...p, is_visible: v }))} /><Label>Visible</Label></div>
             <DialogFooter><Button type="submit" disabled={save.isPending}>{save.isPending ? "Saving..." : "Save"}</Button></DialogFooter>

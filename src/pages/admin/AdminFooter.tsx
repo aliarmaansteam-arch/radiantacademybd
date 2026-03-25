@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { UrlSuggestInput } from "@/components/ui/url-suggest-input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Plus, Pencil, Trash2, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -115,7 +116,7 @@ export default function AdminFooter() {
           <DialogHeader><DialogTitle>{editingLink ? "Edit" : "Add"} Footer Link</DialogTitle></DialogHeader>
           <form onSubmit={e => { e.preventDefault(); saveLink.mutate(); }} className="space-y-4">
             <div><Label>Label</Label><Input value={linkForm.label} onChange={e => setLinkForm(p => ({ ...p, label: e.target.value }))} required /></div>
-            <div><Label>URL</Label><Input value={linkForm.url} onChange={e => setLinkForm(p => ({ ...p, url: e.target.value }))} required placeholder="/about or https://..." /></div>
+            <div><Label>URL</Label><UrlSuggestInput value={linkForm.url} onChange={v => setLinkForm(p => ({ ...p, url: v }))} required /></div>
             <div><Label>Sort Order</Label><Input type="number" value={linkForm.sort_order} onChange={e => setLinkForm(p => ({ ...p, sort_order: parseInt(e.target.value) || 0 }))} /></div>
             <DialogFooter><Button type="submit" disabled={saveLink.isPending}>{saveLink.isPending ? "Saving..." : "Save"}</Button></DialogFooter>
           </form>
