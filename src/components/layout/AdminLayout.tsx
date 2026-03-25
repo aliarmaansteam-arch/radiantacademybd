@@ -5,7 +5,7 @@ import {
   LayoutDashboard, FileText, Link2, Globe, Settings, Image, MessageSquare,
   Users, GraduationCap, UserCheck, Mail, BookOpen, Award, Calendar, ClipboardCheck,
   Bell, Receipt, DollarSign, Package, HelpCircle, MessageCircle, Menu, X, LogOut,
-  ChevronDown, ArrowLeft
+  ChevronDown, ArrowLeft, Send
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -67,6 +67,7 @@ const adminNavGroups: NavGroup[] = [
     items: [
       { label: "CRM / Enquiries", path: "/ra-admin/crm", icon: HelpCircle },
       { label: "Communication", path: "/ra-admin/communication", icon: MessageCircle },
+      { label: "Text Messages", path: "/ra-admin/text-messages", icon: Mail },
     ],
   },
 ];
@@ -143,9 +144,11 @@ export default function AdminLayout() {
         </nav>
 
         <div className="p-3 border-t border-border space-y-1">
-          <Button variant="ghost" className="w-full justify-start gap-3 text-muted-foreground hover:text-foreground" onClick={() => navigate("/")}>
-            <ArrowLeft className="h-4 w-4" />
-            Back to Website
+          <Button variant="ghost" className="w-full justify-start gap-3 text-muted-foreground hover:text-foreground" asChild>
+            <Link to="/">
+              <ArrowLeft className="h-4 w-4" />
+              Back to Website
+            </Link>
           </Button>
           <Button variant="ghost" className="w-full justify-start gap-3 text-destructive hover:text-destructive" onClick={handleSignOut}>
             <LogOut className="h-4 w-4" />

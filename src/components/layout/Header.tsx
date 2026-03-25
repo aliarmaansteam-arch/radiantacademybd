@@ -1,14 +1,17 @@
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { Menu, X, GraduationCap } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Menu, X, GraduationCap, LayoutDashboard, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, userRole, signOut } = useAuth();
 
   const { data: siteSettings } = useQuery({
     queryKey: ["site_settings"],
@@ -28,14 +31,22 @@ export function Header() {
 
   const visibleLinks = (navLinks || []).filter((l: any) => l.is_visible);
 
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/login", { replace: true });
+  };
+
+  const dashboardPath = userRole === "admin" ? "/ra-admin" : "/student";
+  const dashboardLabel = userRole === "admin" ? "Admin Panel" : "Student Portal";
+
   return (
     <header className="glass-nav sticky top-0 z-50">
-      <div className="container mx-auto flex items-center justify-between h-16 px-4">
-        <Link to="/" className="flex items-center gap-2">
+      <div className="container mx-auto flex items-center justify-between h-[4.5rem] px-4">
+        <Link to="/" className="flex items-center gap-2.5">
           {siteSettings?.logo_url ? (
-            <img src={siteSettings.logo_url} alt="Logo" className="h-9 w-9" />
+            <img src={siteSettings.logo_url} alt="Logo" className="h-12 w-12 rounded-lg object-contain" />
           ) : (
-            <GraduationCap className="h-8 w-8 text-primary" />
+            <GraduationCap className="h-10 w-10 text-primary" />
           )}
           <span className="font-display text-xl font-bold text-foreground">
             {siteSettings?.site_name || "Academy"}
@@ -56,12 +67,29 @@ export function Header() {
 
         <div className="hidden md:flex items-center gap-2">
           <ThemeToggle />
-          <Button variant="outline" size="sm" asChild>
-            <Link to="/register">Register as Student</Link>
-          </Button>
-          <Button size="sm" asChild>
-            <Link to="/login">Login</Link>
-          </Button>
+          {user ? (
+            <>
+              <Button variant="outline" size="sm" asChild>
+                <Link to={dashboardPath}>
+                  <LayoutDashboard className="h-4 w-4 mr-1.5" />
+                  {dashboardLabel}
+                </Link>
+              </Button>
+              <Button variant="ghost" size="sm" onClick={handleSignOut}>
+                <LogOut className="h-4 w-4 mr-1.5" />
+                Sign Out
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button variant="outline" size="sm" asChild>
+                <Link to="/register">Register as Student</Link>
+              </Button>
+              <Button size="sm" asChild>
+                <Link to="/login">Login</Link>
+              </Button>
+            </>
+          )}
         </div>
 
         <div className="flex md:hidden items-center gap-2">
@@ -87,12 +115,25 @@ export function Header() {
             ))}
           </nav>
           <div className="flex gap-2 mt-3">
-            <Button variant="outline" size="sm" className="flex-1" asChild>
-              <Link to="/register" onClick={() => setMobileOpen(false)}>Register</Link>
-            </Button>
-            <Button size="sm" className="flex-1" asChild>
-              <Link to="/login" onClick={() => setMobileOpen(false)}>Login</Link>
-            </Button>
+            {user ? (
+              <>
+                <Button variant="outline" size="sm" className="flex-1" asChild>
+                  <Link to={dashboardPath} onClick={() => setMobileOpen(false)}>{dashboardLabel}</Link>
+                </Button>
+                <Button variant="ghost" size="sm" className="flex-1" onClick={() => { setMobileOpen(false); handleSignOut(); }}>
+                  Sign Out
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button variant="outline" size="sm" className="flex-1" asChild>
+                  <Link to="/register" onClick={() => setMobileOpen(false)}>Register</Link>
+                </Button>
+                <Button size="sm" className="flex-1" asChild>
+                  <Link to="/login" onClick={() => setMobileOpen(false)}>Login</Link>
+                </Button>
+              </>
+            )}
           </div>
         </div>
       )}

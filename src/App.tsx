@@ -22,6 +22,7 @@ import StudentResults from "@/pages/student/StudentResults";
 import StudentMaterials from "@/pages/student/StudentMaterials";
 import StudentNotices from "@/pages/student/StudentNotices";
 import StudentEditProfile from "@/pages/student/StudentEditProfile";
+import StudentMessages from "@/pages/student/StudentMessages";
 
 import AdminLayout from "@/components/layout/AdminLayout";
 import AdminDashboard from "@/pages/admin/AdminDashboard";
@@ -30,7 +31,7 @@ import {
   AdminFloatingImages, AdminStaticPages, AdminMessages, AdminStudents, AdminTeachers,
   AdminUserRoles, AdminInvitations, AdminCourses, AdminResults, AdminTimetable,
   AdminAttendance, AdminNotices, AdminFees, AdminExpenses, AdminInventory,
-  AdminCRM, AdminCommunication,
+  AdminCRM, AdminCommunication, AdminTextMessages,
 } from "@/pages/admin/AdminPages";
 
 import NotFound from "@/pages/NotFound";
@@ -65,6 +66,7 @@ const App = () => (
                 <Route path="results" element={<StudentResults />} />
                 <Route path="materials" element={<StudentMaterials />} />
                 <Route path="notices" element={<StudentNotices />} />
+                <Route path="messages" element={<StudentMessages />} />
                 <Route path="edit-profile" element={<StudentEditProfile />} />
               </Route>
 
@@ -93,6 +95,7 @@ const App = () => (
                 <Route path="inventory" element={<AdminInventory />} />
                 <Route path="crm" element={<AdminCRM />} />
                 <Route path="communication" element={<AdminCommunication />} />
+                <Route path="text-messages" element={<AdminTextMessages />} />
               </Route>
 
               <Route path="*" element={<NotFound />} />

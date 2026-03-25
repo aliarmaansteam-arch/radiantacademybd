@@ -1,6 +1,6 @@
 import { NavLink, Outlet, Link, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { LayoutDashboard, Receipt, Award, BookOpen, Bell, UserCog, Menu, X, LogOut, GraduationCap, ArrowLeft } from "lucide-react";
+import { LayoutDashboard, Receipt, Award, BookOpen, Bell, UserCog, Menu, X, LogOut, GraduationCap, ArrowLeft, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useAuth } from "@/contexts/AuthContext";
@@ -11,6 +11,7 @@ const studentNav = [
   { label: "Results", path: "/student/results", icon: Award },
   { label: "Materials", path: "/student/materials", icon: BookOpen },
   { label: "Notices", path: "/student/notices", icon: Bell },
+  { label: "Messages", path: "/student/messages", icon: MessageSquare },
   { label: "Edit Profile", path: "/student/edit-profile", icon: UserCog },
 ];
 
@@ -59,9 +60,11 @@ export default function StudentLayout() {
         </nav>
 
         <div className="p-3 border-t border-border space-y-1">
-          <Button variant="ghost" className="w-full justify-start gap-3 text-muted-foreground hover:text-foreground" onClick={() => navigate("/")}>
-            <ArrowLeft className="h-4 w-4" />
-            Back to Website
+          <Button variant="ghost" className="w-full justify-start gap-3 text-muted-foreground hover:text-foreground" asChild>
+            <Link to="/">
+              <ArrowLeft className="h-4 w-4" />
+              Back to Website
+            </Link>
           </Button>
           <Button variant="ghost" className="w-full justify-start gap-3 text-destructive hover:text-destructive" onClick={handleSignOut}>
             <LogOut className="h-4 w-4" />
