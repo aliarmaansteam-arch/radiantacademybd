@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Loader2, Send, Mail } from "lucide-react";
+import { Plus, Loader2, Send, Eye } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,6 +19,7 @@ export default function AdminTextMessages() {
   const qc = useQueryClient();
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
+  const [viewMsg, setViewMsg] = useState<any>(null);
   const [form, setForm] = useState({ recipient_id: "", subject: "", body: "" });
 
   const { data: messages, isLoading } = useQuery({
@@ -74,16 +75,17 @@ export default function AdminTextMessages() {
       <Card><CardContent className="p-0">
         {(messages || []).length === 0 ? <p className="text-center text-muted-foreground py-12">No messages yet.</p> : (
           <Table>
-            <TableHeader><TableRow><TableHead>From</TableHead><TableHead>To</TableHead><TableHead>Subject</TableHead><TableHead>Message</TableHead><TableHead>Status</TableHead><TableHead>Date</TableHead></TableRow></TableHeader>
+            <TableHeader><TableRow><TableHead>From</TableHead><TableHead>To</TableHead><TableHead>Subject</TableHead><TableHead>Message</TableHead><TableHead>Status</TableHead><TableHead>Date</TableHead><TableHead>Action</TableHead></TableRow></TableHeader>
             <TableBody>
               {(messages || []).map((m: any) => (
-                <TableRow key={m.id}>
+                <TableRow key={m.id} className="cursor-pointer" onClick={() => setViewMsg(m)}>
                   <TableCell className="text-sm">{getProfileName(m.sender_id)}</TableCell>
                   <TableCell className="text-sm">{m.recipient_id ? getProfileName(m.recipient_id) : <Badge variant="secondary">Admin</Badge>}</TableCell>
                   <TableCell className="font-medium">{m.subject || "—"}</TableCell>
                   <TableCell className="text-muted-foreground truncate max-w-[200px]">{m.body || "—"}</TableCell>
                   <TableCell>{m.is_read ? <Badge variant="secondary">Read</Badge> : <Badge>Unread</Badge>}</TableCell>
                   <TableCell className="text-muted-foreground">{m.created_at?.split("T")[0]}</TableCell>
+                  <TableCell><Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); setViewMsg(m); }}><Eye className="h-4 w-4" /></Button></TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -91,6 +93,23 @@ export default function AdminTextMessages() {
         )}
       </CardContent></Card>
 
+      {/* View Message Dialog */}
+      <Dialog open={!!viewMsg} onOpenChange={() => setViewMsg(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>{viewMsg?.subject || "No Subject"}</DialogTitle></DialogHeader>
+          <div className="space-y-3">
+            <div className="flex gap-4 text-xs text-muted-foreground">
+              <span>From: {getProfileName(viewMsg?.sender_id)}</span>
+              <span>To: {viewMsg?.recipient_id ? getProfileName(viewMsg?.recipient_id) : "Admin"}</span>
+              <span>Date: {viewMsg?.created_at?.split("T")[0]}</span>
+            </div>
+            <div className="p-4 rounded-lg bg-muted/50 whitespace-pre-wrap text-sm">{viewMsg?.body || "No content."}</div>
+          </div>
+          <DialogFooter><Button variant="secondary" onClick={() => setViewMsg(null)}>Close</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Send Message Dialog */}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader><DialogTitle>Send Message to Student</DialogTitle></DialogHeader>

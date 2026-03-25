@@ -1,6 +1,6 @@
 import { NavLink, Outlet, Link, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { LayoutDashboard, Receipt, Award, BookOpen, Bell, UserCog, Menu, X, LogOut, GraduationCap, ArrowLeft, MessageSquare } from "lucide-react";
+import { LayoutDashboard, Receipt, Award, Bell, UserCog, Menu, X, LogOut, GraduationCap, ArrowLeft, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useAuth } from "@/contexts/AuthContext";
