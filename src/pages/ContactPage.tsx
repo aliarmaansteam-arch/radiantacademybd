@@ -27,7 +27,7 @@ export default function ContactPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-5xl mx-auto">
           <div className="space-y-4">
             {[
-              { icon: Mail, label: "Email", value: "info@radiantacademy.edu" },
+              { icon: Mail, label: "Email", value: "info@radiantacademy.com" },
               { icon: Phone, label: "Phone", value: "+880 1234 567890" },
               { icon: MapPin, label: "Address", value: "123 Education Street, Dhaka, Bangladesh" },
             ].map((item, i) => (

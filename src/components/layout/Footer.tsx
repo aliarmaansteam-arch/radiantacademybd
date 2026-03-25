@@ -8,6 +8,7 @@ const socialIcons: Record<string, React.ComponentType<{ className?: string }>> =
   instagram: Instagram,
   linkedin: Linkedin,
   youtube: Youtube,
+  whatsapp: MessageCircle,
 };
 
 export function Footer() {
