@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Pencil, Trash2, Loader2, Upload, Image as ImageIcon, Crop, X, Type, LayoutGrid } from "lucide-react";
+import { Plus, Pencil, Trash2, Loader2, Upload, Image as ImageIcon, Crop, X, Type, LayoutGrid, Heading, FileText, ImagePlus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,11 +17,13 @@ import { ImageCropper } from "@/components/ui/image-cropper";
 
 type ContentBlock = {
   id: string;
-  type: "text" | "image" | "text_image" | "gallery";
+  type: "text" | "image" | "text_image" | "gallery" | "heading" | "subtitle" | "logo";
   text?: string;
   imageUrl?: string;
   imagePosition?: "left" | "right";
   images?: string[];
+  headingLevel?: "h1" | "h2" | "h3";
+  alignment?: "left" | "center" | "right";
 };
 
 const empty = { title: "", slug: "", is_published: false };
@@ -124,6 +126,9 @@ export default function AdminStaticPages() {
       block.imagePosition = "right";
     }
     if (type === "gallery") block.images = [];
+    if (type === "heading") { block.text = ""; block.headingLevel = "h2"; block.alignment = "center"; }
+    if (type === "subtitle") { block.text = ""; block.alignment = "center"; }
+    if (type === "logo") { block.imageUrl = ""; block.alignment = "center"; }
     setBlocks(prev => [...prev, block]);
   };
 
@@ -308,9 +313,12 @@ export default function AdminStaticPages() {
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <Label className="text-base font-semibold">Content Blocks</Label>
-                <div className="flex gap-2">
+                <div className="flex gap-2 flex-wrap">
+                  <Button type="button" size="sm" variant="outline" onClick={() => addBlock("heading")}><Heading className="h-3 w-3 mr-1" />Heading</Button>
+                  <Button type="button" size="sm" variant="outline" onClick={() => addBlock("subtitle")}><FileText className="h-3 w-3 mr-1" />Subtitle</Button>
                   <Button type="button" size="sm" variant="outline" onClick={() => addBlock("text")}><Type className="h-3 w-3 mr-1" />Text</Button>
                   <Button type="button" size="sm" variant="outline" onClick={() => addBlock("image")}><ImageIcon className="h-3 w-3 mr-1" />Image</Button>
+                  <Button type="button" size="sm" variant="outline" onClick={() => addBlock("logo")}><ImagePlus className="h-3 w-3 mr-1" />Logo</Button>
                   <Button type="button" size="sm" variant="outline" onClick={() => addBlock("text_image")}><LayoutGrid className="h-3 w-3 mr-1" />Text + Image</Button>
                   <Button type="button" size="sm" variant="outline" onClick={() => addBlock("gallery")}><LayoutGrid className="h-3 w-3 mr-1" />Gallery</Button>
                 </div>
@@ -333,6 +341,83 @@ export default function AdminStaticPages() {
                         <Button type="button" size="sm" variant="ghost" onClick={() => removeBlock(block.id)}><X className="h-4 w-4 text-destructive" /></Button>
                       </div>
                     </div>
+
+                    {block.type === "heading" && (
+                      <div className="space-y-2">
+                        <div className="flex gap-2">
+                          <div className="flex-1">
+                            <Label>Heading Text</Label>
+                            <Input value={block.text || ""} onChange={e => updateBlock(block.id, { text: e.target.value })} placeholder="Enter heading..." />
+                          </div>
+                          <div>
+                            <Label>Level</Label>
+                            <Select value={block.headingLevel || "h2"} onValueChange={v => updateBlock(block.id, { headingLevel: v as "h1" | "h2" | "h3" })}>
+                              <SelectTrigger className="w-24"><SelectValue /></SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="h1">H1</SelectItem>
+                                <SelectItem value="h2">H2</SelectItem>
+                                <SelectItem value="h3">H3</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div>
+                            <Label>Align</Label>
+                            <Select value={block.alignment || "center"} onValueChange={v => updateBlock(block.id, { alignment: v as "left" | "center" | "right" })}>
+                              <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="left">Left</SelectItem>
+                                <SelectItem value="center">Center</SelectItem>
+                                <SelectItem value="right">Right</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {block.type === "subtitle" && (
+                      <div className="space-y-2">
+                        <div className="flex gap-2">
+                          <div className="flex-1">
+                            <Label>Subtitle Text</Label>
+                            <Input value={block.text || ""} onChange={e => updateBlock(block.id, { text: e.target.value })} placeholder="Enter subtitle..." />
+                          </div>
+                          <div>
+                            <Label>Align</Label>
+                            <Select value={block.alignment || "center"} onValueChange={v => updateBlock(block.id, { alignment: v as "left" | "center" | "right" })}>
+                              <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="left">Left</SelectItem>
+                                <SelectItem value="center">Center</SelectItem>
+                                <SelectItem value="right">Right</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {block.type === "logo" && (
+                      <div className="space-y-2">
+                        <div className="flex gap-2 items-end">
+                          <div className="flex-1">
+                            <Label>Logo Image</Label>
+                            <ImageUploadZone blockId={block.id} currentUrl={block.imageUrl} />
+                          </div>
+                          <div>
+                            <Label>Align</Label>
+                            <Select value={block.alignment || "center"} onValueChange={v => updateBlock(block.id, { alignment: v as "left" | "center" | "right" })}>
+                              <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="left">Left</SelectItem>
+                                <SelectItem value="center">Center</SelectItem>
+                                <SelectItem value="right">Right</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+                      </div>
+                    )}
 
                     {(block.type === "text" || block.type === "text_image") && (
                       <div>

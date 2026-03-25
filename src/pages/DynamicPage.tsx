@@ -7,11 +7,13 @@ import { motion } from "framer-motion";
 
 type ContentBlock = {
   id: string;
-  type: "text" | "image" | "text_image" | "gallery";
+  type: "text" | "image" | "text_image" | "gallery" | "heading" | "subtitle" | "logo";
   text?: string;
   imageUrl?: string;
   imagePosition?: "left" | "right";
   images?: string[];
+  headingLevel?: "h1" | "h2" | "h3";
+  alignment?: "left" | "center" | "right";
 };
 
 function parseBlocks(content: string | null): ContentBlock[] {
@@ -65,6 +67,29 @@ export default function DynamicPage() {
               viewport={{ once: true }}
               transition={{ delay: i * 0.05 }}
             >
+              {block.type === "heading" && (
+                <div className={`text-${block.alignment || "center"}`}>
+                  {(block.headingLevel || "h2") === "h1" && (
+                    <h1 className="font-display text-4xl md:text-5xl font-bold text-foreground">{block.text}</h1>
+                  )}
+                  {(block.headingLevel || "h2") === "h2" && (
+                    <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground">{block.text}</h2>
+                  )}
+                  {(block.headingLevel || "h2") === "h3" && (
+                    <h3 className="font-display text-2xl md:text-3xl font-semibold text-foreground">{block.text}</h3>
+                  )}
+                </div>
+              )}
+              {block.type === "subtitle" && (
+                <p className={`text-muted-foreground text-lg md:text-xl text-${block.alignment || "center"}`}>
+                  {block.text}
+                </p>
+              )}
+              {block.type === "logo" && block.imageUrl && (
+                <div className={`flex ${block.alignment === "left" ? "justify-start" : block.alignment === "right" ? "justify-end" : "justify-center"}`}>
+                  <img src={block.imageUrl} alt="Logo" className="h-20 md:h-28 object-contain" />
+                </div>
+              )}
               {block.type === "text" && (
                 <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
                   <div className="prose prose-lg max-w-none dark:prose-invert whitespace-pre-wrap text-card-foreground">
