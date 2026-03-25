@@ -108,6 +108,9 @@ export default function DynamicPage() {
               )}
               {block.type === "text_image" && (
                 <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
+                  {block.title && (
+                    <h3 className="font-serif text-xl md:text-2xl font-semibold text-card-foreground mb-4">{block.title}</h3>
+                  )}
                   <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 items-center`}>
                     {block.imagePosition === "left" && block.imageUrl && (
                       <img src={block.imageUrl} alt="" className="w-full rounded-lg" />
