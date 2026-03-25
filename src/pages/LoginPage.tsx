@@ -32,7 +32,7 @@ export default function LoginPage() {
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         const { data: roleData } = await supabase.from("user_roles").select("role").eq("user_id", user.id).limit(1).maybeSingle();
-        navigate(roleData?.role === "admin" ? "/admin" : "/student", { replace: true });
+        navigate(roleData?.role === "admin" ? "/ra-admin" : "/student", { replace: true });
       }
     }
   };
