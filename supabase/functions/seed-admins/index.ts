@@ -31,7 +31,11 @@ Deno.serve(async (req) => {
 
     if (existing) {
       userId = existing.id;
-      results.push(`${admin.email}: already exists`);
+      // Update password
+      await supabaseAdmin.auth.admin.updateUserById(userId, {
+        password: admin.password,
+      });
+      results.push(`${admin.email}: already exists, password updated`);
     } else {
       // Create user
       const { data: newUser, error: createErr } = await supabaseAdmin.auth.admin.createUser({
