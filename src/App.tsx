@@ -11,6 +11,7 @@ import { PublicLayout } from "@/components/layout/PublicLayout";
 import LandingPage from "@/pages/LandingPage";
 import AboutPage from "@/pages/AboutPage";
 import ContactPage from "@/pages/ContactPage";
+import DynamicPage from "@/pages/DynamicPage";
 import CourseDetailsPage from "@/pages/CourseDetailsPage";
 import LoginPage from "@/pages/LoginPage";
 import RegisterPage from "@/pages/RegisterPage";
