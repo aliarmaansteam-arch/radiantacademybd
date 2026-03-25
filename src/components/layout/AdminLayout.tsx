@@ -67,6 +67,7 @@ const adminNavGroups: NavGroup[] = [
     items: [
       { label: "CRM / Enquiries", path: "/ra-admin/crm", icon: HelpCircle },
       { label: "Communication", path: "/ra-admin/communication", icon: MessageCircle },
+      { label: "Text Messages", path: "/ra-admin/text-messages", icon: Mail },
     ],
   },
 ];
