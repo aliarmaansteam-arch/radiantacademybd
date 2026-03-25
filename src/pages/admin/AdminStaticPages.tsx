@@ -126,6 +126,9 @@ export default function AdminStaticPages() {
       block.imagePosition = "right";
     }
     if (type === "gallery") block.images = [];
+    if (type === "heading") { block.text = ""; block.headingLevel = "h2"; block.alignment = "center"; }
+    if (type === "subtitle") { block.text = ""; block.alignment = "center"; }
+    if (type === "logo") { block.imageUrl = ""; block.alignment = "center"; }
     setBlocks(prev => [...prev, block]);
   };
 
