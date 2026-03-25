@@ -1,8 +1,9 @@
-import { NavLink, Outlet, Link, useLocation } from "react-router-dom";
+import { NavLink, Outlet, Link, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { LayoutDashboard, Receipt, Award, BookOpen, Bell, UserCog, Menu, X, LogOut, GraduationCap } from "lucide-react";
+import { LayoutDashboard, Receipt, Award, BookOpen, Bell, UserCog, Menu, X, LogOut, GraduationCap, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { useAuth } from "@/contexts/AuthContext";
 
 const studentNav = [
   { label: "Dashboard", path: "/student", icon: LayoutDashboard },
@@ -16,6 +17,13 @@ const studentNav = [
 export default function StudentLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const { signOut } = useAuth();
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/login", { replace: true });
+  };
 
   return (
     <div className="min-h-screen flex bg-background">
@@ -49,6 +57,17 @@ export default function StudentLayout() {
             </NavLink>
           ))}
         </nav>
+
+        <div className="p-3 border-t border-border space-y-1">
+          <Button variant="ghost" className="w-full justify-start gap-3 text-muted-foreground hover:text-foreground" onClick={() => navigate("/")}>
+            <ArrowLeft className="h-4 w-4" />
+            Back to Website
+          </Button>
+          <Button variant="ghost" className="w-full justify-start gap-3 text-destructive hover:text-destructive" onClick={handleSignOut}>
+            <LogOut className="h-4 w-4" />
+            Sign Out
+          </Button>
+        </div>
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -61,9 +80,6 @@ export default function StudentLayout() {
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Button variant="ghost" size="icon" asChild>
-              <Link to="/"><LogOut className="h-4 w-4" /></Link>
-            </Button>
           </div>
         </header>
         <main className="flex-1 p-4 md:p-6">

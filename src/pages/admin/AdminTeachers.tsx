@@ -11,6 +11,7 @@ import { Plus, Pencil, Trash2, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { ImageUpload } from "@/components/ui/image-upload";
 
 const empty = { full_name: "", email: "", phone: "", subject: "", bio: "", avatar_url: "", is_active: true };
 
@@ -82,7 +83,7 @@ export default function AdminTeachers() {
             </div>
             <div><Label>Subject</Label><Input value={form.subject} onChange={e => setForm(p => ({ ...p, subject: e.target.value }))} /></div>
             <div><Label>Bio</Label><Textarea value={form.bio} onChange={e => setForm(p => ({ ...p, bio: e.target.value }))} rows={3} /></div>
-            <div><Label>Avatar URL</Label><Input value={form.avatar_url} onChange={e => setForm(p => ({ ...p, avatar_url: e.target.value }))} /></div>
+            <div><Label>Avatar</Label><ImageUpload bucket="avatars" value={form.avatar_url} onChange={url => setForm(p => ({ ...p, avatar_url: url }))} /></div>
             <div className="flex items-center gap-2"><Switch checked={form.is_active} onCheckedChange={v => setForm(p => ({ ...p, is_active: v }))} /><Label>Active</Label></div>
             <DialogFooter><Button type="submit" disabled={save.isPending}>{save.isPending ? "Saving..." : "Save"}</Button></DialogFooter>
           </form>

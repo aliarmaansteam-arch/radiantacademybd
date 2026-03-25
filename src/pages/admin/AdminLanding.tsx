@@ -11,6 +11,7 @@ import { Plus, Pencil, Trash2, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { ImageUpload } from "@/components/ui/image-upload";
 
 const empty = { title: "", content: "", image_url: "", button_text: "", button_path: "", is_featured: false, sort_order: 0 };
 
@@ -58,26 +59,24 @@ export default function AdminLanding() {
         <div><h1 className="font-display text-2xl font-bold">Landing Sections</h1><p className="text-sm text-muted-foreground">Manage hero and content sections</p></div>
         <Button onClick={openNew}><Plus className="h-4 w-4 mr-2" />Add New</Button>
       </div>
-      <Card>
-        <CardContent className="p-0">
-          {(items || []).length === 0 ? <p className="text-center text-muted-foreground py-12">No sections yet.</p> : (
-            <Table>
-              <TableHeader><TableRow><TableHead>Title</TableHead><TableHead>Featured</TableHead><TableHead>Button</TableHead><TableHead>Order</TableHead><TableHead className="w-24">Actions</TableHead></TableRow></TableHeader>
-              <TableBody>
-                {(items || []).map((item: any) => (
-                  <TableRow key={item.id}>
-                    <TableCell className="font-medium">{item.title}</TableCell>
-                    <TableCell>{item.is_featured ? "⭐ Yes" : "No"}</TableCell>
-                    <TableCell>{item.button_text || "—"}</TableCell>
-                    <TableCell>{item.sort_order}</TableCell>
-                    <TableCell><div className="flex gap-1"><Button variant="ghost" size="icon" onClick={() => openEdit(item)}><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="icon" onClick={() => del.mutate(item.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button></div></TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
+      <Card><CardContent className="p-0">
+        {(items || []).length === 0 ? <p className="text-center text-muted-foreground py-12">No sections yet.</p> : (
+          <Table>
+            <TableHeader><TableRow><TableHead>Title</TableHead><TableHead>Featured</TableHead><TableHead>Button</TableHead><TableHead>Order</TableHead><TableHead className="w-24">Actions</TableHead></TableRow></TableHeader>
+            <TableBody>
+              {(items || []).map((item: any) => (
+                <TableRow key={item.id}>
+                  <TableCell className="font-medium">{item.title}</TableCell>
+                  <TableCell>{item.is_featured ? "⭐ Yes" : "No"}</TableCell>
+                  <TableCell>{item.button_text || "—"}</TableCell>
+                  <TableCell>{item.sort_order}</TableCell>
+                  <TableCell><div className="flex gap-1"><Button variant="ghost" size="icon" onClick={() => openEdit(item)}><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="icon" onClick={() => del.mutate(item.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button></div></TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </CardContent></Card>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
@@ -85,7 +84,7 @@ export default function AdminLanding() {
           <form onSubmit={e => { e.preventDefault(); save.mutate(); }} className="space-y-4">
             <div><Label>Title</Label><Input value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))} required /></div>
             <div><Label>Content</Label><Textarea value={form.content} onChange={e => setForm(p => ({ ...p, content: e.target.value }))} rows={3} /></div>
-            <div><Label>Image URL</Label><Input value={form.image_url} onChange={e => setForm(p => ({ ...p, image_url: e.target.value }))} placeholder="https://..." /></div>
+            <div><Label>Image</Label><ImageUpload bucket="course-images" folder="landing" value={form.image_url} onChange={url => setForm(p => ({ ...p, image_url: url }))} /></div>
             <div className="grid grid-cols-2 gap-4">
               <div><Label>Button Text</Label><Input value={form.button_text} onChange={e => setForm(p => ({ ...p, button_text: e.target.value }))} /></div>
               <div><Label>Button Path</Label><Input value={form.button_path} onChange={e => setForm(p => ({ ...p, button_path: e.target.value }))} placeholder="/register" /></div>

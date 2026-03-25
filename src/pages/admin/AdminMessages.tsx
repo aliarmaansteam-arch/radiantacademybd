@@ -12,6 +12,7 @@ import { Plus, Pencil, Trash2, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { ImageUpload } from "@/components/ui/image-upload";
 
 const empty = { author_name: "", role: "", pronouns: "", title: "", content: "", image_url: "", is_published: true, sort_order: 0 };
 
@@ -88,7 +89,7 @@ export default function AdminMessages() {
             <div><Label>Pronouns</Label><Input value={form.pronouns} onChange={e => setForm(p => ({ ...p, pronouns: e.target.value }))} placeholder="He/Him" /></div>
             <div><Label>Title</Label><Input value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))} required /></div>
             <div><Label>Content</Label><Textarea value={form.content} onChange={e => setForm(p => ({ ...p, content: e.target.value }))} rows={4} /></div>
-            <div><Label>Image URL</Label><Input value={form.image_url} onChange={e => setForm(p => ({ ...p, image_url: e.target.value }))} placeholder="https://..." /></div>
+            <div><Label>Author Photo</Label><ImageUpload bucket="admin-messages" value={form.image_url} onChange={url => setForm(p => ({ ...p, image_url: url }))} /></div>
             <div><Label>Sort Order</Label><Input type="number" value={form.sort_order} onChange={e => setForm(p => ({ ...p, sort_order: parseInt(e.target.value) || 0 }))} /></div>
             <div className="flex items-center gap-2"><Switch checked={form.is_published} onCheckedChange={v => setForm(p => ({ ...p, is_published: v }))} /><Label>Published</Label></div>
             <DialogFooter><Button type="submit" disabled={save.isPending}>{save.isPending ? "Saving..." : "Save"}</Button></DialogFooter>

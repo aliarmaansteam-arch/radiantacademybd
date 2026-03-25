@@ -10,6 +10,7 @@ import { Plus, Pencil, Trash2, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { ImageUpload } from "@/components/ui/image-upload";
 
 const empty = { image_url: "", alt_text: "", position_class: "", is_visible: true, sort_order: 0 };
 
@@ -73,7 +74,7 @@ export default function AdminFloatingImages() {
         <DialogContent>
           <DialogHeader><DialogTitle>{editing ? "Edit" : "Add"} Floating Image</DialogTitle></DialogHeader>
           <form onSubmit={e => { e.preventDefault(); save.mutate(); }} className="space-y-4">
-            <div><Label>Image URL</Label><Input value={form.image_url} onChange={e => setForm(p => ({ ...p, image_url: e.target.value }))} required /></div>
+            <div><Label>Image</Label><ImageUpload bucket="course-images" folder="floating" value={form.image_url} onChange={url => setForm(p => ({ ...p, image_url: url }))} /></div>
             <div><Label>Alt Text</Label><Input value={form.alt_text} onChange={e => setForm(p => ({ ...p, alt_text: e.target.value }))} /></div>
             <div><Label>Position Class</Label><Input value={form.position_class} onChange={e => setForm(p => ({ ...p, position_class: e.target.value }))} placeholder="e.g. top-10 right-10" /></div>
             <div><Label>Sort Order</Label><Input type="number" value={form.sort_order} onChange={e => setForm(p => ({ ...p, sort_order: parseInt(e.target.value) || 0 }))} /></div>
