@@ -19,6 +19,7 @@ type ContentBlock = {
   id: string;
   type: "text" | "image" | "text_image" | "gallery" | "heading" | "subtitle" | "logo";
   text?: string;
+  title?: string;
   imageUrl?: string;
   imagePosition?: "left" | "right";
   images?: string[];
@@ -420,9 +421,15 @@ export default function AdminStaticPages() {
                     )}
 
                     {(block.type === "text" || block.type === "text_image") && (
-                      <div>
-                        <Label>Text</Label>
-                        <Textarea value={block.text || ""} onChange={e => updateBlock(block.id, { text: e.target.value })} rows={4} />
+                      <div className="space-y-2">
+                        <div>
+                          <Label>Block Title (optional)</Label>
+                          <Input value={block.title || ""} onChange={e => updateBlock(block.id, { title: e.target.value })} placeholder="Enter block title..." />
+                        </div>
+                        <div>
+                          <Label>Text</Label>
+                          <Textarea value={block.text || ""} onChange={e => updateBlock(block.id, { text: e.target.value })} rows={4} />
+                        </div>
                       </div>
                     )}
 
