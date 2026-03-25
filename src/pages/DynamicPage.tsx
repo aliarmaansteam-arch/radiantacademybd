@@ -56,7 +56,7 @@ export default function DynamicPage() {
       </section>
 
       <section className="section-padding">
-        <div className="container mx-auto max-w-4xl space-y-12">
+        <div className="container mx-auto max-w-4xl space-y-6">
           {blocks.map((block, i) => (
             <motion.div
               key={block.id}
@@ -66,31 +66,39 @@ export default function DynamicPage() {
               transition={{ delay: i * 0.05 }}
             >
               {block.type === "text" && (
-                <div className="prose prose-lg max-w-none dark:prose-invert whitespace-pre-wrap">
-                  {block.text}
+                <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
+                  <div className="prose prose-lg max-w-none dark:prose-invert whitespace-pre-wrap text-card-foreground">
+                    {block.text}
+                  </div>
                 </div>
               )}
               {block.type === "image" && block.imageUrl && (
-                <img src={block.imageUrl} alt="" className="w-full rounded-2xl" />
+                <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
+                  <img src={block.imageUrl} alt="" className="w-full rounded-lg" />
+                </div>
               )}
               {block.type === "text_image" && (
-                <div className={`grid grid-cols-1 md:grid-cols-2 gap-8 items-center ${block.imagePosition === "left" ? "" : ""}`}>
-                  {block.imagePosition === "left" && block.imageUrl && (
-                    <img src={block.imageUrl} alt="" className="w-full rounded-2xl" />
-                  )}
-                  <div className="prose prose-lg max-w-none dark:prose-invert whitespace-pre-wrap">
-                    {block.text}
+                <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
+                  <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 items-center`}>
+                    {block.imagePosition === "left" && block.imageUrl && (
+                      <img src={block.imageUrl} alt="" className="w-full rounded-lg" />
+                    )}
+                    <div className="prose prose-lg max-w-none dark:prose-invert whitespace-pre-wrap text-card-foreground">
+                      {block.text}
+                    </div>
+                    {block.imagePosition !== "left" && block.imageUrl && (
+                      <img src={block.imageUrl} alt="" className="w-full rounded-lg" />
+                    )}
                   </div>
-                  {block.imagePosition !== "left" && block.imageUrl && (
-                    <img src={block.imageUrl} alt="" className="w-full rounded-2xl" />
-                  )}
                 </div>
               )}
               {block.type === "gallery" && (
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                  {(block.images || []).filter(Boolean).map((img, idx) => (
-                    <img key={idx} src={img} alt="" className="w-full rounded-xl aspect-square object-cover" />
-                  ))}
+                <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    {(block.images || []).filter(Boolean).map((img, idx) => (
+                      <img key={idx} src={img} alt="" className="w-full rounded-lg aspect-square object-cover" />
+                    ))}
+                  </div>
                 </div>
               )}
             </motion.div>
