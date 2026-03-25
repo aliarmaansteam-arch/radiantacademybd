@@ -1,5 +1,6 @@
-import { NavLink, Outlet, Link, useLocation } from "react-router-dom";
+import { NavLink, Outlet, Link, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   LayoutDashboard, FileText, Link2, Globe, Settings, Image, MessageSquare,
   Users, GraduationCap, UserCheck, Mail, BookOpen, Award, Calendar, ClipboardCheck,
