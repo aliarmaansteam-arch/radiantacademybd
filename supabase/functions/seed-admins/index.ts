@@ -16,8 +16,8 @@ Deno.serve(async (req) => {
   );
 
   const admins = [
-    { email: "radiantacademy.dhaka@gmail.com", password: "radmiantacademy_123" },
-    { email: "aliarmaansteam@gmail.com", password: "radmiantacademy_123" },
+    { email: "radiantacademy.dhaka@gmail.com", password: "radiantacademy_123" },
+    { email: "aliarmaansteam@gmail.com", password: "radiantacademy_123" },
   ];
 
   const results: string[] = [];
