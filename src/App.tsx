@@ -54,6 +54,7 @@ const App = () => (
                 <Route path="/about" element={<AboutPage />} />
                 <Route path="/contact" element={<ContactPage />} />
                 <Route path="/courses/:id" element={<CourseDetailsPage />} />
+                <Route path="/pages/:slug" element={<DynamicPage />} />
               </Route>
 
               {/* Auth */}
