@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import logo from "@/assets/logo.png";
+
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -24,7 +24,7 @@ export default function LoginPage() {
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-md">
         <div className="text-center mb-6">
           <Link to="/" className="inline-flex items-center gap-2">
-            <img src={logo} alt="Logo" className="h-10 w-10" />
+            <GraduationCap className="h-10 w-10 text-primary" />
             <span className="font-display text-2xl font-bold">Radiant Academy</span>
           </Link>
         </div>

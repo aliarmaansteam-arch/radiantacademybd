@@ -1,16 +1,57 @@
 import { motion } from "framer-motion";
-import { Receipt, Award, Bell, GraduationCap } from "lucide-react";
+import { Receipt, Award, Bell, GraduationCap, Loader2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { studentProfile, studentFees, examResults, notices } from "@/lib/mock-data";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 export default function StudentDashboard() {
-  const dueFees = studentFees.filter(f => f.status === "due" || f.status === "overdue").reduce((s, f) => s + f.amount, 0);
-  const activeNotices = notices.filter(n => n.is_active).length;
+  const { data: profile, isLoading } = useQuery({
+    queryKey: ["student_profile"],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return null;
+      const { data } = await supabase.from("profiles").select("*").eq("id", user.id).single();
+      return data;
+    },
+  });
+
+  const { data: feeStats } = useQuery({
+    queryKey: ["student_fee_stats"],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return { due: 0 };
+      const { data } = await supabase.from("tuition_fees").select("amount, status").eq("student_id", user.id);
+      const due = (data || []).filter(f => f.status === "due" || f.status === "overdue").reduce((s, f) => s + Number(f.amount), 0);
+      return { due };
+    },
+  });
+
+  const { data: resultCount } = useQuery({
+    queryKey: ["student_result_count"],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return 0;
+      const { count } = await supabase.from("exam_results").select("*", { count: "exact", head: true }).eq("student_id", user.id);
+      return count || 0;
+    },
+  });
+
+  const { data: noticeCount } = useQuery({
+    queryKey: ["student_notice_count"],
+    queryFn: async () => {
+      const { count } = await supabase.from("notices").select("*", { count: "exact", head: true });
+      return count || 0;
+    },
+  });
+
+  if (isLoading) {
+    return <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+  }
 
   const stats = [
-    { label: "Due Fees", value: `৳${dueFees.toLocaleString()}`, icon: Receipt, color: "text-warning" },
-    { label: "Exam Results", value: examResults.length.toString(), icon: Award, color: "text-success" },
-    { label: "Active Notices", value: activeNotices.toString(), icon: Bell, color: "text-info" },
+    { label: "Due Fees", value: `৳${(feeStats?.due || 0).toLocaleString()}`, icon: Receipt, color: "text-warning" },
+    { label: "Exam Results", value: (resultCount || 0).toString(), icon: Award, color: "text-success" },
+    { label: "Active Notices", value: (noticeCount || 0).toString(), icon: Bell, color: "text-info" },
   ];
 
   return (
@@ -23,8 +64,8 @@ export default function StudentDashboard() {
                 <GraduationCap className="h-8 w-8 text-primary-foreground" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-primary-foreground">Welcome back, {studentProfile.full_name}!</h1>
-                <p className="text-primary-foreground/80 text-sm">Student ID: {studentProfile.student_id}</p>
+                <h1 className="text-xl font-bold text-primary-foreground">Welcome back, {profile?.full_name || "Student"}!</h1>
+                <p className="text-primary-foreground/80 text-sm">Student ID: {profile?.student_id || "—"}</p>
               </div>
             </div>
           </CardContent>

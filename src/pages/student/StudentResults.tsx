@@ -3,12 +3,37 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
-import { examResults } from "@/lib/mock-data";
-
-const examTypes = ["All", ...Array.from(new Set(examResults.map(r => r.exam_type)))];
+import { Loader2 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 export default function StudentResults() {
-  const chartData = examResults.map(r => ({ subject: r.subject, marks: r.marks, total: r.total_marks }));
+  const { data: results, isLoading } = useQuery({
+    queryKey: ["student_results"],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return [];
+      const { data } = await supabase.from("exam_results").select("*").eq("student_id", user.id).order("date", { ascending: false });
+      return data || [];
+    },
+  });
+
+  if (isLoading) {
+    return <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+  }
+
+  if ((results || []).length === 0) {
+    return (
+      <Card>
+        <CardContent className="p-8 text-center text-muted-foreground">
+          No exam results found yet.
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const examTypes = ["All", ...Array.from(new Set((results || []).map((r: any) => r.exam_type)))];
+  const chartData = (results || []).map((r: any) => ({ subject: r.subject, marks: Number(r.marks), total: Number(r.total_marks) }));
 
   return (
     <div className="space-y-6">
@@ -49,11 +74,11 @@ export default function StudentResults() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {examResults.filter(r => type === "All" || r.exam_type === type).map(r => (
+                    {(results || []).filter((r: any) => type === "All" || r.exam_type === type).map((r: any) => (
                       <TableRow key={r.id}>
                         <TableCell className="font-medium">{r.subject}</TableCell>
                         <TableCell><Badge variant="secondary">{r.exam_type}</Badge></TableCell>
-                        <TableCell>{r.marks}/{r.total_marks}</TableCell>
+                        <TableCell>{Number(r.marks)}/{Number(r.total_marks)}</TableCell>
                         <TableCell className="font-semibold">{r.grade}</TableCell>
                         <TableCell>{r.date}</TableCell>
                       </TableRow>
