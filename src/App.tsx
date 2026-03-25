@@ -30,7 +30,7 @@ import {
   AdminFloatingImages, AdminStaticPages, AdminMessages, AdminStudents, AdminTeachers,
   AdminUserRoles, AdminInvitations, AdminCourses, AdminResults, AdminTimetable,
   AdminAttendance, AdminNotices, AdminFees, AdminExpenses, AdminInventory,
-  AdminCRM, AdminCommunication,
+  AdminCRM, AdminCommunication, AdminTextMessages,
 } from "@/pages/admin/AdminPages";
 
 import NotFound from "@/pages/NotFound";
