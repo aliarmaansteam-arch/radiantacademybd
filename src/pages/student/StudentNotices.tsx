@@ -1,13 +1,35 @@
-import { Bell, Download } from "lucide-react";
+import { Bell, Download, Loader2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { notices } from "@/lib/mock-data";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 export default function StudentNotices() {
+  const { data: notices, isLoading } = useQuery({
+    queryKey: ["notices"],
+    queryFn: async () => {
+      const { data } = await supabase.from("notices").select("*").order("date", { ascending: false });
+      return data || [];
+    },
+  });
+
+  if (isLoading) {
+    return <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+  }
+
+  if ((notices || []).length === 0) {
+    return (
+      <Card>
+        <CardContent className="p-8 text-center text-muted-foreground">
+          No notices at this time.
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <div className="space-y-4">
-      {notices.filter(n => n.is_active).map(notice => (
+      {(notices || []).map((notice: any) => (
         <Card key={notice.id} className="card-hover">
           <CardContent className="p-5">
             <div className="flex items-start justify-between gap-4">
@@ -22,8 +44,10 @@ export default function StudentNotices() {
                 </div>
               </div>
               {notice.attachment_url && (
-                <Button variant="outline" size="sm">
-                  <Download className="h-4 w-4 mr-1" /> Download
+                <Button variant="outline" size="sm" asChild>
+                  <a href={notice.attachment_url} target="_blank" rel="noopener noreferrer">
+                    <Download className="h-4 w-4 mr-1" /> Download
+                  </a>
                 </Button>
               )}
             </div>

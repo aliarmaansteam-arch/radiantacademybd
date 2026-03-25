@@ -1,10 +1,8 @@
 import { NavLink, Outlet, Link, useLocation } from "react-router-dom";
 import { useState } from "react";
-import { LayoutDashboard, Receipt, Award, BookOpen, Bell, UserCog, Menu, X, LogOut } from "lucide-react";
+import { LayoutDashboard, Receipt, Award, BookOpen, Bell, UserCog, Menu, X, LogOut, GraduationCap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { studentProfile } from "@/lib/mock-data";
-import logo from "@/assets/logo.png";
 
 const studentNav = [
   { label: "Dashboard", path: "/student", icon: LayoutDashboard },
@@ -21,16 +19,14 @@ export default function StudentLayout() {
 
   return (
     <div className="min-h-screen flex bg-background">
-      {/* Mobile overlay */}
       {sidebarOpen && (
         <div className="fixed inset-0 bg-foreground/50 z-40 lg:hidden" onClick={() => setSidebarOpen(false)} />
       )}
 
-      {/* Sidebar */}
       <aside className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-card border-r border-border flex flex-col transition-transform lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
         <div className="p-4 border-b border-border">
           <Link to="/" className="flex items-center gap-2">
-            <img src={logo} alt="Logo" className="h-8 w-8" />
+            <GraduationCap className="h-8 w-8 text-primary" />
             <span className="font-display text-lg font-bold">Student Portal</span>
           </Link>
         </div>
@@ -53,16 +49,8 @@ export default function StudentLayout() {
             </NavLink>
           ))}
         </nav>
-
-        <div className="p-3 border-t border-border">
-          <div className="px-3 py-2 text-xs text-muted-foreground">
-            <p className="font-medium text-foreground">{studentProfile.full_name}</p>
-            <p>{studentProfile.student_id}</p>
-          </div>
-        </div>
       </aside>
 
-      {/* Main */}
       <div className="flex-1 flex flex-col min-w-0">
         <header className="sticky top-0 z-30 glass-nav h-14 flex items-center justify-between px-4">
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setSidebarOpen(true)}>
