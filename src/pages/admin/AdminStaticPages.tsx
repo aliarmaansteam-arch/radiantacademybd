@@ -17,11 +17,13 @@ import { ImageCropper } from "@/components/ui/image-cropper";
 
 type ContentBlock = {
   id: string;
-  type: "text" | "image" | "text_image" | "gallery";
+  type: "text" | "image" | "text_image" | "gallery" | "heading" | "subtitle" | "logo";
   text?: string;
   imageUrl?: string;
   imagePosition?: "left" | "right";
   images?: string[];
+  headingLevel?: "h1" | "h2" | "h3";
+  alignment?: "left" | "center" | "right";
 };
 
 const empty = { title: "", slug: "", is_published: false };
