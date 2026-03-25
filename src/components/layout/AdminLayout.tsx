@@ -5,7 +5,7 @@ import {
   LayoutDashboard, FileText, Link2, Globe, Settings, Image, MessageSquare,
   Users, GraduationCap, UserCheck, Mail, BookOpen, Award, Calendar, ClipboardCheck,
   Bell, Receipt, DollarSign, Package, HelpCircle, MessageCircle, Menu, X, LogOut,
-  ChevronDown, ArrowLeft
+  ChevronDown, ArrowLeft, Send
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";

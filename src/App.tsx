@@ -95,6 +95,7 @@ const App = () => (
                 <Route path="inventory" element={<AdminInventory />} />
                 <Route path="crm" element={<AdminCRM />} />
                 <Route path="communication" element={<AdminCommunication />} />
+                <Route path="text-messages" element={<AdminTextMessages />} />
               </Route>
 
               <Route path="*" element={<NotFound />} />

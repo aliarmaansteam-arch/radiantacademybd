@@ -20,3 +20,4 @@ export { default as AdminExpenses } from "./AdminExpenses";
 export { default as AdminInventory } from "./AdminInventory";
 export { default as AdminCRM } from "./AdminCRM";
 export { default as AdminCommunication } from "./AdminCommunication";
+export { default as AdminTextMessages } from "./AdminTextMessages";
