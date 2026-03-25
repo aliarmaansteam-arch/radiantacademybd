@@ -19,7 +19,7 @@ import StudentLayout from "@/components/layout/StudentLayout";
 import StudentDashboard from "@/pages/student/StudentDashboard";
 import StudentFees from "@/pages/student/StudentFees";
 import StudentResults from "@/pages/student/StudentResults";
-import StudentMaterials from "@/pages/student/StudentMaterials";
+
 import StudentNotices from "@/pages/student/StudentNotices";
 import StudentEditProfile from "@/pages/student/StudentEditProfile";
 import StudentMessages from "@/pages/student/StudentMessages";
