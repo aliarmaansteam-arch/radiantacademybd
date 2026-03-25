@@ -4,6 +4,8 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { AuthProvider } from "@/contexts/AuthContext";
+import ProtectedRoute from "@/components/ProtectedRoute";
 
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import LandingPage from "@/pages/LandingPage";
@@ -42,58 +44,60 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
-          <Routes>
-            {/* Public */}
-            <Route element={<PublicLayout />}>
-              <Route path="/" element={<LandingPage />} />
-              <Route path="/about" element={<AboutPage />} />
-              <Route path="/contact" element={<ContactPage />} />
-              <Route path="/courses/:id" element={<CourseDetailsPage />} />
-            </Route>
+          <AuthProvider>
+            <Routes>
+              {/* Public */}
+              <Route element={<PublicLayout />}>
+                <Route path="/" element={<LandingPage />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/contact" element={<ContactPage />} />
+                <Route path="/courses/:id" element={<CourseDetailsPage />} />
+              </Route>
 
-            {/* Auth */}
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
+              {/* Auth */}
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
 
-            {/* Student Portal */}
-            <Route path="/student" element={<StudentLayout />}>
-              <Route index element={<StudentDashboard />} />
-              <Route path="fees" element={<StudentFees />} />
-              <Route path="results" element={<StudentResults />} />
-              <Route path="materials" element={<StudentMaterials />} />
-              <Route path="notices" element={<StudentNotices />} />
-              <Route path="edit-profile" element={<StudentEditProfile />} />
-            </Route>
+              {/* Student Portal */}
+              <Route path="/student" element={<ProtectedRoute><StudentLayout /></ProtectedRoute>}>
+                <Route index element={<StudentDashboard />} />
+                <Route path="fees" element={<StudentFees />} />
+                <Route path="results" element={<StudentResults />} />
+                <Route path="materials" element={<StudentMaterials />} />
+                <Route path="notices" element={<StudentNotices />} />
+                <Route path="edit-profile" element={<StudentEditProfile />} />
+              </Route>
 
-            {/* Admin */}
-            <Route path="/admin" element={<AdminLayout />}>
-              <Route index element={<AdminDashboard />} />
-              <Route path="landing" element={<AdminLanding />} />
-              <Route path="nav-links" element={<AdminNavLinks />} />
-              <Route path="footer" element={<AdminFooter />} />
-              <Route path="social-links" element={<AdminSocialLinks />} />
-              <Route path="site-settings" element={<AdminSiteSettings />} />
-              <Route path="floating-images" element={<AdminFloatingImages />} />
-              <Route path="static-pages" element={<AdminStaticPages />} />
-              <Route path="messages" element={<AdminMessages />} />
-              <Route path="students" element={<AdminStudents />} />
-              <Route path="teachers" element={<AdminTeachers />} />
-              <Route path="user-roles" element={<AdminUserRoles />} />
-              <Route path="invitations" element={<AdminInvitations />} />
-              <Route path="courses" element={<AdminCourses />} />
-              <Route path="results" element={<AdminResults />} />
-              <Route path="timetable" element={<AdminTimetable />} />
-              <Route path="attendance" element={<AdminAttendance />} />
-              <Route path="notices" element={<AdminNotices />} />
-              <Route path="fees" element={<AdminFees />} />
-              <Route path="expenses" element={<AdminExpenses />} />
-              <Route path="inventory" element={<AdminInventory />} />
-              <Route path="crm" element={<AdminCRM />} />
-              <Route path="communication" element={<AdminCommunication />} />
-            </Route>
+              {/* Admin */}
+              <Route path="/admin" element={<ProtectedRoute requiredRole="admin"><AdminLayout /></ProtectedRoute>}>
+                <Route index element={<AdminDashboard />} />
+                <Route path="landing" element={<AdminLanding />} />
+                <Route path="nav-links" element={<AdminNavLinks />} />
+                <Route path="footer" element={<AdminFooter />} />
+                <Route path="social-links" element={<AdminSocialLinks />} />
+                <Route path="site-settings" element={<AdminSiteSettings />} />
+                <Route path="floating-images" element={<AdminFloatingImages />} />
+                <Route path="static-pages" element={<AdminStaticPages />} />
+                <Route path="messages" element={<AdminMessages />} />
+                <Route path="students" element={<AdminStudents />} />
+                <Route path="teachers" element={<AdminTeachers />} />
+                <Route path="user-roles" element={<AdminUserRoles />} />
+                <Route path="invitations" element={<AdminInvitations />} />
+                <Route path="courses" element={<AdminCourses />} />
+                <Route path="results" element={<AdminResults />} />
+                <Route path="timetable" element={<AdminTimetable />} />
+                <Route path="attendance" element={<AdminAttendance />} />
+                <Route path="notices" element={<AdminNotices />} />
+                <Route path="fees" element={<AdminFees />} />
+                <Route path="expenses" element={<AdminExpenses />} />
+                <Route path="inventory" element={<AdminInventory />} />
+                <Route path="crm" element={<AdminCRM />} />
+                <Route path="communication" element={<AdminCommunication />} />
+              </Route>
 
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>
