@@ -151,8 +151,8 @@ export default function AdminLayout() {
           <div className="text-sm font-medium">Admin Panel</div>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Button variant="ghost" size="icon" asChild>
-              <Link to="/"><LogOut className="h-4 w-4" /></Link>
+            <Button variant="ghost" size="icon" onClick={handleSignOut}>
+              <LogOut className="h-4 w-4" />
             </Button>
           </div>
         </header>
