@@ -12,8 +12,9 @@ import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-const platforms = ["facebook", "instagram", "linkedin", "youtube", "twitter", "tiktok"];
-const empty = { platform: "facebook" as string, url: "", is_visible: true, sort_order: 0 };
+type SocialPlatform = "facebook" | "instagram" | "linkedin" | "youtube" | "twitter" | "tiktok";
+const platforms: SocialPlatform[] = ["facebook", "instagram", "linkedin", "youtube", "twitter", "tiktok"];
+const empty = { platform: "facebook" as SocialPlatform, url: "", is_visible: true, sort_order: 0 };
 
 export default function AdminSocialLinks() {
   const { toast } = useToast();
