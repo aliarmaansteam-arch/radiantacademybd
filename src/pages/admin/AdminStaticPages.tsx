@@ -342,6 +342,83 @@ export default function AdminStaticPages() {
                       </div>
                     </div>
 
+                    {block.type === "heading" && (
+                      <div className="space-y-2">
+                        <div className="flex gap-2">
+                          <div className="flex-1">
+                            <Label>Heading Text</Label>
+                            <Input value={block.text || ""} onChange={e => updateBlock(block.id, { text: e.target.value })} placeholder="Enter heading..." />
+                          </div>
+                          <div>
+                            <Label>Level</Label>
+                            <Select value={block.headingLevel || "h2"} onValueChange={v => updateBlock(block.id, { headingLevel: v as "h1" | "h2" | "h3" })}>
+                              <SelectTrigger className="w-24"><SelectValue /></SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="h1">H1</SelectItem>
+                                <SelectItem value="h2">H2</SelectItem>
+                                <SelectItem value="h3">H3</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div>
+                            <Label>Align</Label>
+                            <Select value={block.alignment || "center"} onValueChange={v => updateBlock(block.id, { alignment: v as "left" | "center" | "right" })}>
+                              <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="left">Left</SelectItem>
+                                <SelectItem value="center">Center</SelectItem>
+                                <SelectItem value="right">Right</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {block.type === "subtitle" && (
+                      <div className="space-y-2">
+                        <div className="flex gap-2">
+                          <div className="flex-1">
+                            <Label>Subtitle Text</Label>
+                            <Input value={block.text || ""} onChange={e => updateBlock(block.id, { text: e.target.value })} placeholder="Enter subtitle..." />
+                          </div>
+                          <div>
+                            <Label>Align</Label>
+                            <Select value={block.alignment || "center"} onValueChange={v => updateBlock(block.id, { alignment: v as "left" | "center" | "right" })}>
+                              <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="left">Left</SelectItem>
+                                <SelectItem value="center">Center</SelectItem>
+                                <SelectItem value="right">Right</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {block.type === "logo" && (
+                      <div className="space-y-2">
+                        <div className="flex gap-2 items-end">
+                          <div className="flex-1">
+                            <Label>Logo Image</Label>
+                            <ImageUploadZone blockId={block.id} currentUrl={block.imageUrl} />
+                          </div>
+                          <div>
+                            <Label>Align</Label>
+                            <Select value={block.alignment || "center"} onValueChange={v => updateBlock(block.id, { alignment: v as "left" | "center" | "right" })}>
+                              <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="left">Left</SelectItem>
+                                <SelectItem value="center">Center</SelectItem>
+                                <SelectItem value="right">Right</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
                     {(block.type === "text" || block.type === "text_image") && (
                       <div>
                         <Label>Text</Label>
