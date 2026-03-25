@@ -313,9 +313,12 @@ export default function AdminStaticPages() {
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <Label className="text-base font-semibold">Content Blocks</Label>
-                <div className="flex gap-2">
+                <div className="flex gap-2 flex-wrap">
+                  <Button type="button" size="sm" variant="outline" onClick={() => addBlock("heading")}><Heading className="h-3 w-3 mr-1" />Heading</Button>
+                  <Button type="button" size="sm" variant="outline" onClick={() => addBlock("subtitle")}><FileText className="h-3 w-3 mr-1" />Subtitle</Button>
                   <Button type="button" size="sm" variant="outline" onClick={() => addBlock("text")}><Type className="h-3 w-3 mr-1" />Text</Button>
                   <Button type="button" size="sm" variant="outline" onClick={() => addBlock("image")}><ImageIcon className="h-3 w-3 mr-1" />Image</Button>
+                  <Button type="button" size="sm" variant="outline" onClick={() => addBlock("logo")}><ImagePlus className="h-3 w-3 mr-1" />Logo</Button>
                   <Button type="button" size="sm" variant="outline" onClick={() => addBlock("text_image")}><LayoutGrid className="h-3 w-3 mr-1" />Text + Image</Button>
                   <Button type="button" size="sm" variant="outline" onClick={() => addBlock("gallery")}><LayoutGrid className="h-3 w-3 mr-1" />Gallery</Button>
                 </div>
