@@ -11,6 +11,7 @@ const studentNav = [
   { label: "Results", path: "/student/results", icon: Award },
   { label: "Materials", path: "/student/materials", icon: BookOpen },
   { label: "Notices", path: "/student/notices", icon: Bell },
+  { label: "Messages", path: "/student/messages", icon: MessageSquare },
   { label: "Edit Profile", path: "/student/edit-profile", icon: UserCog },
 ];
 
