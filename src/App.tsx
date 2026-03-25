@@ -19,7 +19,7 @@ import StudentLayout from "@/components/layout/StudentLayout";
 import StudentDashboard from "@/pages/student/StudentDashboard";
 import StudentFees from "@/pages/student/StudentFees";
 import StudentResults from "@/pages/student/StudentResults";
-import StudentMaterials from "@/pages/student/StudentMaterials";
+
 import StudentNotices from "@/pages/student/StudentNotices";
 import StudentEditProfile from "@/pages/student/StudentEditProfile";
 import StudentMessages from "@/pages/student/StudentMessages";
@@ -64,7 +64,7 @@ const App = () => (
                 <Route index element={<StudentDashboard />} />
                 <Route path="fees" element={<StudentFees />} />
                 <Route path="results" element={<StudentResults />} />
-                <Route path="materials" element={<StudentMaterials />} />
+                
                 <Route path="notices" element={<StudentNotices />} />
                 <Route path="messages" element={<StudentMessages />} />
                 <Route path="edit-profile" element={<StudentEditProfile />} />

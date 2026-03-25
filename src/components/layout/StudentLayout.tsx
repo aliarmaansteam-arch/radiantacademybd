@@ -1,6 +1,6 @@
 import { NavLink, Outlet, Link, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { LayoutDashboard, Receipt, Award, BookOpen, Bell, UserCog, Menu, X, LogOut, GraduationCap, ArrowLeft, MessageSquare } from "lucide-react";
+import { LayoutDashboard, Receipt, Award, Bell, UserCog, Menu, X, LogOut, GraduationCap, ArrowLeft, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useAuth } from "@/contexts/AuthContext";
@@ -9,7 +9,7 @@ const studentNav = [
   { label: "Dashboard", path: "/student", icon: LayoutDashboard },
   { label: "Fees", path: "/student/fees", icon: Receipt },
   { label: "Results", path: "/student/results", icon: Award },
-  { label: "Materials", path: "/student/materials", icon: BookOpen },
+  
   { label: "Notices", path: "/student/notices", icon: Bell },
   { label: "Messages", path: "/student/messages", icon: MessageSquare },
   { label: "Edit Profile", path: "/student/edit-profile", icon: UserCog },
