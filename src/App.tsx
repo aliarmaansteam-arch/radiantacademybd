@@ -22,6 +22,7 @@ import StudentResults from "@/pages/student/StudentResults";
 import StudentMaterials from "@/pages/student/StudentMaterials";
 import StudentNotices from "@/pages/student/StudentNotices";
 import StudentEditProfile from "@/pages/student/StudentEditProfile";
+import StudentMessages from "@/pages/student/StudentMessages";
 
 import AdminLayout from "@/components/layout/AdminLayout";
 import AdminDashboard from "@/pages/admin/AdminDashboard";
