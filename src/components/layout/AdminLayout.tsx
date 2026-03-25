@@ -5,7 +5,7 @@ import {
   LayoutDashboard, FileText, Link2, Globe, Settings, Image, MessageSquare,
   Users, GraduationCap, UserCheck, Mail, BookOpen, Award, Calendar, ClipboardCheck,
   Bell, Receipt, DollarSign, Package, HelpCircle, MessageCircle, Menu, X, LogOut,
-  ChevronDown
+  ChevronDown, ArrowLeft
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -19,54 +19,54 @@ const adminNavGroups: NavGroup[] = [
   {
     label: "Overview",
     items: [
-      { label: "Dashboard", path: "/admin", icon: LayoutDashboard },
+      { label: "Dashboard", path: "/ra-admin", icon: LayoutDashboard },
     ],
   },
   {
     label: "Content",
     items: [
-      { label: "Landing Sections", path: "/admin/landing", icon: FileText },
-      { label: "Nav Links", path: "/admin/nav-links", icon: Link2 },
-      { label: "Footer", path: "/admin/footer", icon: Globe },
-      { label: "Social Links", path: "/admin/social-links", icon: Globe },
-      { label: "Site Settings", path: "/admin/site-settings", icon: Settings },
-      { label: "Floating Images", path: "/admin/floating-images", icon: Image },
-      { label: "Static Pages", path: "/admin/static-pages", icon: FileText },
-      { label: "Messages", path: "/admin/messages", icon: MessageSquare },
+      { label: "Landing Sections", path: "/ra-admin/landing", icon: FileText },
+      { label: "Nav Links", path: "/ra-admin/nav-links", icon: Link2 },
+      { label: "Footer", path: "/ra-admin/footer", icon: Globe },
+      { label: "Social Links", path: "/ra-admin/social-links", icon: Globe },
+      { label: "Site Settings", path: "/ra-admin/site-settings", icon: Settings },
+      { label: "Floating Images", path: "/ra-admin/floating-images", icon: Image },
+      { label: "Static Pages", path: "/ra-admin/static-pages", icon: FileText },
+      { label: "Messages", path: "/ra-admin/messages", icon: MessageSquare },
     ],
   },
   {
     label: "People",
     items: [
-      { label: "Students", path: "/admin/students", icon: Users },
-      { label: "Teachers", path: "/admin/teachers", icon: GraduationCap },
-      { label: "User Roles", path: "/admin/user-roles", icon: UserCheck },
-      { label: "Invitations", path: "/admin/invitations", icon: Mail },
+      { label: "Students", path: "/ra-admin/students", icon: Users },
+      { label: "Teachers", path: "/ra-admin/teachers", icon: GraduationCap },
+      { label: "User Roles", path: "/ra-admin/user-roles", icon: UserCheck },
+      { label: "Invitations", path: "/ra-admin/invitations", icon: Mail },
     ],
   },
   {
     label: "Academic",
     items: [
-      { label: "Courses", path: "/admin/courses", icon: BookOpen },
-      { label: "Results", path: "/admin/results", icon: Award },
-      { label: "Timetable", path: "/admin/timetable", icon: Calendar },
-      { label: "Attendance", path: "/admin/attendance", icon: ClipboardCheck },
-      { label: "Notices", path: "/admin/notices", icon: Bell },
+      { label: "Courses", path: "/ra-admin/courses", icon: BookOpen },
+      { label: "Results", path: "/ra-admin/results", icon: Award },
+      { label: "Timetable", path: "/ra-admin/timetable", icon: Calendar },
+      { label: "Attendance", path: "/ra-admin/attendance", icon: ClipboardCheck },
+      { label: "Notices", path: "/ra-admin/notices", icon: Bell },
     ],
   },
   {
     label: "Finance",
     items: [
-      { label: "Fees", path: "/admin/fees", icon: Receipt },
-      { label: "Expenses", path: "/admin/expenses", icon: DollarSign },
-      { label: "Inventory", path: "/admin/inventory", icon: Package },
+      { label: "Fees", path: "/ra-admin/fees", icon: Receipt },
+      { label: "Expenses", path: "/ra-admin/expenses", icon: DollarSign },
+      { label: "Inventory", path: "/ra-admin/inventory", icon: Package },
     ],
   },
   {
     label: "Advanced",
     items: [
-      { label: "CRM / Enquiries", path: "/admin/crm", icon: HelpCircle },
-      { label: "Communication", path: "/admin/communication", icon: MessageCircle },
+      { label: "CRM / Enquiries", path: "/ra-admin/crm", icon: HelpCircle },
+      { label: "Communication", path: "/ra-admin/communication", icon: MessageCircle },
     ],
   },
 ];
@@ -124,7 +124,7 @@ export default function AdminLayout() {
                     <NavLink
                       key={item.path}
                       to={item.path}
-                      end={item.path === "/admin"}
+                      end={item.path === "/ra-admin"}
                       onClick={() => setSidebarOpen(false)}
                       className={({ isActive }) =>
                         `flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
@@ -141,6 +141,17 @@ export default function AdminLayout() {
             </div>
           ))}
         </nav>
+
+        <div className="p-3 border-t border-border space-y-1">
+          <Button variant="ghost" className="w-full justify-start gap-3 text-muted-foreground hover:text-foreground" onClick={() => navigate("/")}>
+            <ArrowLeft className="h-4 w-4" />
+            Back to Website
+          </Button>
+          <Button variant="ghost" className="w-full justify-start gap-3 text-destructive hover:text-destructive" onClick={handleSignOut}>
+            <LogOut className="h-4 w-4" />
+            Sign Out
+          </Button>
+        </div>
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -151,9 +162,6 @@ export default function AdminLayout() {
           <div className="text-sm font-medium">Admin Panel</div>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Button variant="ghost" size="icon" onClick={handleSignOut}>
-              <LogOut className="h-4 w-4" />
-            </Button>
           </div>
         </header>
         <main className="flex-1 p-4 md:p-6">

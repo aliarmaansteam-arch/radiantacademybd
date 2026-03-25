@@ -23,7 +23,7 @@ export default function ProtectedRoute({ children, requiredRole }: Props) {
   }
 
   if (requiredRole === "admin" && userRole !== "admin") {
-    return <Navigate to="/student" replace />;
+    return <Navigate to="/" replace />;
   }
 
   return <>{children}</>;

@@ -13,6 +13,7 @@ import { Plus, Pencil, Trash2, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { ImageUpload } from "@/components/ui/image-upload";
 
 const empty = { title: "", description: "", category_id: "", image_url: "", instructor: "", duration: "", fee: 0, is_published: true };
 
@@ -96,7 +97,7 @@ export default function AdminCourses() {
               <div><Label>Duration</Label><Input value={form.duration} onChange={e => setForm(p => ({ ...p, duration: e.target.value }))} placeholder="6 months" /></div>
             </div>
             <div><Label>Fee (৳)</Label><Input type="number" value={form.fee} onChange={e => setForm(p => ({ ...p, fee: parseFloat(e.target.value) || 0 }))} /></div>
-            <div><Label>Image URL</Label><Input value={form.image_url} onChange={e => setForm(p => ({ ...p, image_url: e.target.value }))} /></div>
+            <div><Label>Course Image</Label><ImageUpload bucket="course-images" value={form.image_url} onChange={url => setForm(p => ({ ...p, image_url: url }))} /></div>
             <div className="flex items-center gap-2"><Switch checked={form.is_published} onCheckedChange={v => setForm(p => ({ ...p, is_published: v }))} /><Label>Published</Label></div>
             <DialogFooter><Button type="submit" disabled={save.isPending}>{save.isPending ? "Saving..." : "Save"}</Button></DialogFooter>
           </form>

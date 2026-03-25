@@ -7,6 +7,7 @@ import { Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { ImageUpload } from "@/components/ui/image-upload";
 
 export default function AdminSiteSettings() {
   const { toast } = useToast();
@@ -48,7 +49,7 @@ export default function AdminSiteSettings() {
         <CardContent>
           <form onSubmit={e => { e.preventDefault(); mutation.mutate(); }} className="space-y-4">
             <div><Label>Site Name</Label><Input value={form.site_name} onChange={e => setForm(p => ({ ...p, site_name: e.target.value }))} /></div>
-            <div><Label>Logo URL</Label><Input value={form.logo_url} onChange={e => setForm(p => ({ ...p, logo_url: e.target.value }))} placeholder="https://..." /></div>
+            <div><Label>Logo</Label><ImageUpload bucket="course-images" folder="site" value={form.logo_url} onChange={url => setForm(p => ({ ...p, logo_url: url }))} /></div>
             <div><Label>Welcome Title</Label><Input value={form.welcome_title} onChange={e => setForm(p => ({ ...p, welcome_title: e.target.value }))} /></div>
             <div><Label>Welcome Subtitle</Label><Input value={form.welcome_subtitle} onChange={e => setForm(p => ({ ...p, welcome_subtitle: e.target.value }))} /></div>
             <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? "Saving..." : "Save Settings"}</Button>

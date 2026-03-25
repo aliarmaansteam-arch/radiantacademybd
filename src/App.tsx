@@ -69,7 +69,7 @@ const App = () => (
               </Route>
 
               {/* Admin */}
-              <Route path="/admin" element={<ProtectedRoute requiredRole="admin"><AdminLayout /></ProtectedRoute>}>
+              <Route path="/ra-admin" element={<ProtectedRoute requiredRole="admin"><AdminLayout /></ProtectedRoute>}>
                 <Route index element={<AdminDashboard />} />
                 <Route path="landing" element={<AdminLanding />} />
                 <Route path="nav-links" element={<AdminNavLinks />} />
