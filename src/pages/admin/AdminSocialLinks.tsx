@@ -77,7 +77,7 @@ export default function AdminSocialLinks() {
           <DialogHeader><DialogTitle>{editing ? "Edit" : "Add"} Social Link</DialogTitle></DialogHeader>
           <form onSubmit={e => { e.preventDefault(); save.mutate(); }} className="space-y-4">
             <div><Label>Platform</Label>
-              <Select value={form.platform} onValueChange={v => setForm(p => ({ ...p, platform: v }))}>
+              <Select value={form.platform} onValueChange={v => setForm(p => ({ ...p, platform: v as SocialPlatform }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>{platforms.map(p => <SelectItem key={p} value={p} className="capitalize">{p}</SelectItem>)}</SelectContent>
               </Select>
