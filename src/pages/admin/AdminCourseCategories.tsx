@@ -13,7 +13,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { BilingualInput } from "@/components/BilingualInput";
 
-const empty = { name: "", name_bn: "", sort_order: 0, parent_id: "" };
+const empty = { name: "", name_bn: "", sort_order: 0, parent_ids: [] as string[] };
 
 export default function AdminCourseCategories() {
   const { toast } = useToast();
@@ -39,12 +39,14 @@ export default function AdminCourseCategories() {
 
   const save = useMutation({
     mutationFn: async () => {
-      const payload = { ...form, parent_id: form.parent_id || null };
       if (editing) {
+        const payload = { name: form.name, name_bn: form.name_bn, sort_order: form.sort_order, parent_id: form.parent_ids[0] || null };
         const { error } = await supabase.from("course_categories").update(payload as any).eq("id", editing.id);
         if (error) throw error;
       } else {
-        const { error } = await supabase.from("course_categories").insert(payload as any);
+        const parents = form.parent_ids.length > 0 ? form.parent_ids : [null];
+        const rows = parents.map(pid => ({ name: form.name, name_bn: form.name_bn, sort_order: form.sort_order, parent_id: pid }));
+        const { error } = await supabase.from("course_categories").insert(rows as any);
         if (error) throw error;
       }
     },
@@ -70,8 +72,15 @@ export default function AdminCourseCategories() {
   const openNew = () => { setEditing(null); setForm(empty); setOpen(true); };
   const openEdit = (item: any) => {
     setEditing(item);
-    setForm({ name: item.name, name_bn: item.name_bn || "", sort_order: item.sort_order, parent_id: item.parent_id || "" });
+    setForm({ name: item.name, name_bn: item.name_bn || "", sort_order: item.sort_order, parent_ids: item.parent_id ? [item.parent_id] : [] });
     setOpen(true);
+  };
+
+  const toggleParent = (id: string) => {
+    setForm(p => ({
+      ...p,
+      parent_ids: p.parent_ids.includes(id) ? p.parent_ids.filter(x => x !== id) : [...p.parent_ids, id]
+    }));
   };
 
   if (isLoading) return <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
@@ -152,16 +161,26 @@ export default function AdminCourseCategories() {
           <form onSubmit={e => { e.preventDefault(); save.mutate(); }} className="space-y-4">
             <BilingualInput label="Name" value={form.name} valueBn={form.name_bn} onChange={v => setForm(p => ({ ...p, name: v }))} onChangeBn={v => setForm(p => ({ ...p, name_bn: v }))} required />
             <div>
-              <Label>Parent Category (leave empty for top-level)</Label>
-              <Select value={form.parent_id} onValueChange={v => setForm(p => ({ ...p, parent_id: v === "__none__" ? "" : v }))}>
-                <SelectTrigger><SelectValue placeholder="None (top-level)" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__none__">None (top-level)</SelectItem>
-                  {parentCategories
-                    .filter((c: any) => c.id !== editing?.id)
-                    .map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              <Label>Parent Categories {editing ? "(single)" : "(select multiple, or none for top-level)"}</Label>
+              {editing ? (
+                <Select value={form.parent_ids[0] || "__none__"} onValueChange={v => setForm(p => ({ ...p, parent_ids: v === "__none__" ? [] : [v] }))}>
+                  <SelectTrigger><SelectValue placeholder="None (top-level)" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__none__">None (top-level)</SelectItem>
+                    {parentCategories.filter((c: any) => c.id !== editing?.id).map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <div className="grid grid-cols-2 gap-2 mt-2 max-h-40 overflow-y-auto border rounded-md p-2">
+                  {parentCategories.map((c: any) => (
+                    <label key={c.id} className="flex items-center gap-2 cursor-pointer text-sm">
+                      <input type="checkbox" checked={form.parent_ids.includes(c.id)} onChange={() => toggleParent(c.id)} className="rounded border-border" />
+                      {c.name}
+                    </label>
+                  ))}
+                  {parentCategories.length === 0 && <p className="text-xs text-muted-foreground col-span-2">No parent categories yet. Leave empty for top-level.</p>}
+                </div>
+              )}
             </div>
             <div><Label>Sort Order</Label><Input type="number" value={form.sort_order} onChange={e => setForm(p => ({ ...p, sort_order: parseInt(e.target.value) || 0 }))} /></div>
             <DialogFooter><Button type="submit" disabled={save.isPending}>{save.isPending ? "Saving..." : "Save"}</Button></DialogFooter>
