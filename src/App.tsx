@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -7,40 +8,79 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import { Loader2 } from "lucide-react";
 
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import LandingPage from "@/pages/LandingPage";
-import AboutPage from "@/pages/AboutPage";
-import ContactPage from "@/pages/ContactPage";
-import DynamicPage from "@/pages/DynamicPage";
-import TeamMessagesPage from "@/pages/TeamMessagesPage";
-import CourseDetailsPage from "@/pages/CourseDetailsPage";
-import LoginPage from "@/pages/LoginPage";
-import RegisterPage from "@/pages/RegisterPage";
 
-import StudentLayout from "@/components/layout/StudentLayout";
-import StudentDashboard from "@/pages/student/StudentDashboard";
-import StudentFees from "@/pages/student/StudentFees";
-import StudentResults from "@/pages/student/StudentResults";
+// Lazy-loaded routes
+const AboutPage = lazy(() => import("@/pages/AboutPage"));
+const ContactPage = lazy(() => import("@/pages/ContactPage"));
+const DynamicPage = lazy(() => import("@/pages/DynamicPage"));
+const TeamMessagesPage = lazy(() => import("@/pages/TeamMessagesPage"));
+const CourseDetailsPage = lazy(() => import("@/pages/CourseDetailsPage"));
+const LoginPage = lazy(() => import("@/pages/LoginPage"));
+const RegisterPage = lazy(() => import("@/pages/RegisterPage"));
 
-import StudentNotices from "@/pages/student/StudentNotices";
-import StudentEditProfile from "@/pages/student/StudentEditProfile";
-import StudentMessages from "@/pages/student/StudentMessages";
+const StudentLayout = lazy(() => import("@/components/layout/StudentLayout"));
+const StudentDashboard = lazy(() => import("@/pages/student/StudentDashboard"));
+const StudentFees = lazy(() => import("@/pages/student/StudentFees"));
+const StudentResults = lazy(() => import("@/pages/student/StudentResults"));
+const StudentNotices = lazy(() => import("@/pages/student/StudentNotices"));
+const StudentEditProfile = lazy(() => import("@/pages/student/StudentEditProfile"));
+const StudentMessages = lazy(() => import("@/pages/student/StudentMessages"));
 
-import AdminLayout from "@/components/layout/AdminLayout";
-import AdminDashboard from "@/pages/admin/AdminDashboard";
-import {
-  AdminNavLinks, AdminFooter, AdminSocialLinks, AdminSiteSettings,
-  AdminStaticPages, AdminMessages, AdminStudents, AdminTeachers,
-  AdminUserRoles, AdminInvitations, AdminCourses, AdminResults, AdminTimetable,
-  AdminAttendance, AdminNotices, AdminFees, AdminExpenses, AdminInventory,
-  AdminCRM, AdminCommunication, AdminTextMessages, AdminCourseCategories,
-} from "@/pages/admin/AdminPages";
-import AdminLandingEditor from "@/pages/admin/AdminLandingEditor";
+const AdminLayout = lazy(() => import("@/components/layout/AdminLayout"));
+const AdminDashboard = lazy(() => import("@/pages/admin/AdminDashboard"));
+const AdminLandingEditor = lazy(() => import("@/pages/admin/AdminLandingEditor"));
+const NotFound = lazy(() => import("@/pages/NotFound"));
 
-import NotFound from "@/pages/NotFound";
+// Lazy admin pages
+const AdminPagesModule = () => import("@/pages/admin/AdminPages");
+const lazyAdmin = (name: string) =>
+  lazy(() => AdminPagesModule().then((mod) => ({ default: (mod as any)[name] })));
 
-const queryClient = new QueryClient();
+const AdminNavLinks = lazyAdmin("AdminNavLinks");
+const AdminFooter = lazyAdmin("AdminFooter");
+const AdminSocialLinks = lazyAdmin("AdminSocialLinks");
+const AdminSiteSettings = lazyAdmin("AdminSiteSettings");
+const AdminStaticPages = lazyAdmin("AdminStaticPages");
+const AdminMessages = lazyAdmin("AdminMessages");
+const AdminStudents = lazyAdmin("AdminStudents");
+const AdminTeachers = lazyAdmin("AdminTeachers");
+const AdminUserRoles = lazyAdmin("AdminUserRoles");
+const AdminInvitations = lazyAdmin("AdminInvitations");
+const AdminCourses = lazyAdmin("AdminCourses");
+const AdminResults = lazyAdmin("AdminResults");
+const AdminTimetable = lazyAdmin("AdminTimetable");
+const AdminAttendance = lazyAdmin("AdminAttendance");
+const AdminNotices = lazyAdmin("AdminNotices");
+const AdminFees = lazyAdmin("AdminFees");
+const AdminExpenses = lazyAdmin("AdminExpenses");
+const AdminInventory = lazyAdmin("AdminInventory");
+const AdminCRM = lazyAdmin("AdminCRM");
+const AdminCommunication = lazyAdmin("AdminCommunication");
+const AdminTextMessages = lazyAdmin("AdminTextMessages");
+const AdminCourseCategories = lazyAdmin("AdminCourseCategories");
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60 * 1000, // 5 minutes
+      gcTime: 10 * 60 * 1000, // 10 minutes
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
+
+function PageLoader() {
+  return (
+    <div className="flex items-center justify-center min-h-[40vh]">
+      <Loader2 className="h-8 w-8 animate-spin text-primary" />
+    </div>
+  );
+}
 
 const App = () => (
   <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
@@ -51,6 +91,7 @@ const App = () => (
         <BrowserRouter>
           <LanguageProvider>
           <AuthProvider>
+            <Suspense fallback={<PageLoader />}>
             <Routes>
               {/* Public */}
               <Route element={<PublicLayout />}>
@@ -71,7 +112,6 @@ const App = () => (
                 <Route index element={<StudentDashboard />} />
                 <Route path="fees" element={<StudentFees />} />
                 <Route path="results" element={<StudentResults />} />
-                
                 <Route path="notices" element={<StudentNotices />} />
                 <Route path="messages" element={<StudentMessages />} />
                 <Route path="edit-profile" element={<StudentEditProfile />} />
@@ -107,6 +147,7 @@ const App = () => (
 
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </Suspense>
           </AuthProvider>
           </LanguageProvider>
         </BrowserRouter>

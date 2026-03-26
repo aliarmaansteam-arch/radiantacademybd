@@ -40,7 +40,7 @@ export function HeroCarousel({ images, className }: Props) {
   if (images.length === 1) {
     return (
       <div className={cn("absolute inset-0", className)}>
-        <img src={images[0]} alt="Hero" className="w-full h-full object-cover" />
+        <img src={images[0]} alt="Hero" className="w-full h-full object-cover" loading="eager" fetchPriority="high" />
       </div>
     );
   }
@@ -51,7 +51,7 @@ export function HeroCarousel({ images, className }: Props) {
         <div className="flex h-full">
           {images.map((img, i) => (
             <div key={i} className="flex-[0_0_100%] min-w-0 h-full">
-              <img src={img} alt={`Slide ${i + 1}`} className="w-full h-full object-cover" />
+              <img src={img} alt={`Slide ${i + 1}`} className="w-full h-full object-cover" loading={i === 0 ? "eager" : "lazy"} />
             </div>
           ))}
         </div>
