@@ -160,6 +160,72 @@ export type Database = {
         }
         Relationships: []
       }
+      auth_page_audit_log: {
+        Row: {
+          action: string
+          created_at: string
+          diff_summary: string | null
+          id: string
+          user_id: string | null
+          version: number | null
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          diff_summary?: string | null
+          id?: string
+          user_id?: string | null
+          version?: number | null
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          diff_summary?: string | null
+          id?: string
+          user_id?: string | null
+          version?: number | null
+        }
+        Relationships: []
+      }
+      auth_page_settings: {
+        Row: {
+          content: Json
+          created_at: string
+          fonts: Json
+          id: string
+          published_at: string | null
+          published_by: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+          version: number
+        }
+        Insert: {
+          content?: Json
+          created_at?: string
+          fonts?: Json
+          id?: string
+          published_at?: string | null
+          published_by?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Update: {
+          content?: Json
+          created_at?: string
+          fonts?: Json
+          id?: string
+          published_at?: string | null
+          published_by?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Relationships: []
+      }
       batches: {
         Row: {
           capacity: number | null
