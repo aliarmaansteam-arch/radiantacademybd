@@ -570,18 +570,21 @@ export type Database = {
       footer_sections: {
         Row: {
           created_at: string
+          description: string | null
           id: string
           sort_order: number
           title: string
         }
         Insert: {
           created_at?: string
+          description?: string | null
           id?: string
           sort_order?: number
           title: string
         }
         Update: {
           created_at?: string
+          description?: string | null
           id?: string
           sort_order?: number
           title?: string
