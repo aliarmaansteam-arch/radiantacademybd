@@ -907,6 +907,7 @@ export type Database = {
       }
       site_settings: {
         Row: {
+          bangla_enabled: boolean
           created_at: string
           id: string
           logo_url: string | null
@@ -919,6 +920,7 @@ export type Database = {
           welcome_title_bn: string | null
         }
         Insert: {
+          bangla_enabled?: boolean
           created_at?: string
           id?: string
           logo_url?: string | null
@@ -931,6 +933,7 @@ export type Database = {
           welcome_title_bn?: string | null
         }
         Update: {
+          bangla_enabled?: boolean
           created_at?: string
           id?: string
           logo_url?: string | null

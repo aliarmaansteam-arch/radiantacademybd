@@ -9,6 +9,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ImageUpload } from "@/components/ui/image-upload";
 import { BilingualInput } from "@/components/BilingualInput";
+import { Switch } from "@/components/ui/switch";
 
 export default function AdminSiteSettings() {
   const { toast } = useToast();
@@ -17,6 +18,7 @@ export default function AdminSiteSettings() {
     site_name: "", site_name_bn: "", logo_url: "",
     welcome_title: "", welcome_title_bn: "",
     welcome_subtitle: "", welcome_subtitle_bn: "",
+    bangla_enabled: true,
   });
 
   const { data, isLoading } = useQuery({
@@ -33,6 +35,7 @@ export default function AdminSiteSettings() {
       logo_url: data.logo_url || "",
       welcome_title: data.welcome_title || "", welcome_title_bn: (data as any).welcome_title_bn || "",
       welcome_subtitle: data.welcome_subtitle || "", welcome_subtitle_bn: (data as any).welcome_subtitle_bn || "",
+      bangla_enabled: (data as any).bangla_enabled ?? true,
     });
   }, [data]);
 
@@ -62,6 +65,13 @@ export default function AdminSiteSettings() {
             <div><Label>Logo</Label><ImageUpload bucket="course-images" folder="site" value={form.logo_url} onChange={url => setForm(p => ({ ...p, logo_url: url }))} /></div>
             <BilingualInput label="Welcome Title" value={form.welcome_title} valueBn={form.welcome_title_bn} onChange={v => setForm(p => ({ ...p, welcome_title: v }))} onChangeBn={v => setForm(p => ({ ...p, welcome_title_bn: v }))} />
             <BilingualInput label="Welcome Subtitle" value={form.welcome_subtitle} valueBn={form.welcome_subtitle_bn} onChange={v => setForm(p => ({ ...p, welcome_subtitle: v }))} onChangeBn={v => setForm(p => ({ ...p, welcome_subtitle_bn: v }))} />
+            <div className="flex items-center justify-between rounded-lg border p-4">
+              <div>
+                <Label className="text-base font-medium">Bangla Language Switcher</Label>
+                <p className="text-sm text-muted-foreground">Show the Bangla language toggle button in the navbar</p>
+              </div>
+              <Switch checked={form.bangla_enabled} onCheckedChange={v => setForm(p => ({ ...p, bangla_enabled: v }))} />
+            </div>
             <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? "Saving..." : "Save Settings"}</Button>
           </form>
         </CardContent>
