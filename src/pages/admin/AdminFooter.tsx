@@ -18,7 +18,7 @@ export default function AdminFooter() {
   const [linkOpen, setLinkOpen] = useState(false);
   const [editingSec, setEditingSec] = useState<any>(null);
   const [editingLink, setEditingLink] = useState<any>(null);
-  const [secForm, setSecForm] = useState({ title: "", sort_order: 0 });
+  const [secForm, setSecForm] = useState({ title: "", description: "", sort_order: 0 });
   const [linkForm, setLinkForm] = useState({ section_id: "", label: "", url: "", sort_order: 0 });
 
   const { data: sections, isLoading } = useQuery({
