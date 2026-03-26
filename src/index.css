@@ -130,7 +130,9 @@
   h1, h2, h3, h4, h5, h6 {
     @apply font-display;
   }
+  .bangla-text,
   .font-bangla {
+    font-family: "Mehdi Ekushey", "Noto Sans Bengali", sans-serif !important;
     font-size: 1.25em !important;
     line-height: 1.7 !important;
   }
