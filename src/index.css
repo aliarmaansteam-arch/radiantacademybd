@@ -1,21 +1,22 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&display=swap');
 
+/* ─── Ekushey: scoped strictly to Bengali Unicode range ─── */
 @font-face {
-  font-family: 'Mehdi Ekushey';
+  font-family: 'Ekushey Bengali';
   src: url('/fonts/Li_Mehdi_Ekushey_Unicode.ttf') format('truetype');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0980-U+09FF, U+200C-U+200D, U+20B3, U+09F0-U+09FA;
+  unicode-range: U+0980-U+09FF, U+200C-U+200D, U+09F0-U+09FA;
 }
 
 @font-face {
-  font-family: 'Mehdi Ekushey';
+  font-family: 'Ekushey Bengali';
   src: url('/fonts/Li_Mehdi_Ekushey_Unicode_Italic.ttf') format('truetype');
   font-weight: normal;
   font-style: italic;
   font-display: swap;
-  unicode-range: U+0980-U+09FF, U+200C-U+200D, U+20B3, U+09F0-U+09FA;
+  unicode-range: U+0980-U+09FF, U+200C-U+200D, U+09F0-U+09FA;
 }
 
 @tailwind base;
@@ -63,7 +64,7 @@
 
     --radius: 0.75rem;
 
-    /* Desktop font size variables */
+    /* Admin-controllable font sizes (overridden at runtime via JS) */
     --font-size-en: 18px;
     --font-size-bn: 20px;
 
@@ -131,16 +132,23 @@
     @apply border-border;
   }
 
-  /* ─── English base: serif font sitewide ─── */
+  /*
+   * ENGLISH BASE — serif sitewide.
+   * Georgia is the primary serif; Ekushey Bengali is listed but
+   * its @font-face unicode-range restricts it to Bengali glyphs only,
+   * so Latin/ASCII characters NEVER render in Ekushey.
+   */
   body {
     @apply bg-background text-foreground antialiased;
     font-family: Georgia, "Times New Roman", serif;
+    line-height: 1.5;
+    letter-spacing: normal;
     overflow-wrap: break-word;
     word-wrap: break-word;
     overflow-x: hidden;
   }
 
-  /* Desktop / laptop font size bump */
+  /* Desktop / laptop font size bump for English */
   @media (min-width: 1024px) {
     body {
       font-size: var(--font-size-en);
@@ -151,7 +159,12 @@
     font-family: "Playfair Display", Georgia, serif;
   }
 
-  /* ─── Bangla mode: Ekushey for Bengali chars only (unicode-range handles scoping) ─── */
+  /*
+   * BANGLA MODE — when .lang-bn is on <html>:
+   * - Prepend "Ekushey Bengali" so Bengali glyphs use it (unicode-range scoped)
+   * - Latin/ASCII characters still fall through to Georgia (serif)
+   * - Normalize line-height to prevent layout inflation
+   */
   .lang-bn,
   .lang-bn *,
   .lang-bn button,
@@ -159,8 +172,9 @@
   .lang-bn textarea,
   .lang-bn select,
   .lang-bn a {
-    font-family: "Mehdi Ekushey", Georgia, "Times New Roman", serif !important;
+    font-family: "Ekushey Bengali", Georgia, "Times New Roman", serif !important;
     line-height: 1.6;
+    letter-spacing: normal;
   }
 
   /* Desktop font size for Bangla mode */
@@ -170,20 +184,32 @@
     }
   }
 
+  /* Headings in Bangla mode keep Playfair for English heading chars */
   .lang-bn h1, .lang-bn h2, .lang-bn h3, .lang-bn h4, .lang-bn h5, .lang-bn h6 {
-    font-family: "Mehdi Ekushey", "Playfair Display", Georgia, serif !important;
+    font-family: "Ekushey Bengali", "Playfair Display", Georgia, serif !important;
   }
 
-  /* Explicit bangla text class */
+  /* Explicit bangla text class for mixed-content blocks */
   .bangla-text,
   .font-bangla {
-    font-family: "Mehdi Ekushey", Georgia, serif !important;
+    font-family: "Ekushey Bengali", Georgia, serif !important;
     line-height: 1.7 !important;
   }
 
   h1.font-bangla, h2.font-bangla, h3.font-bangla, h4.font-bangla,
   .font-bangla h1, .font-bangla h2, .font-bangla h3, .font-bangla h4 {
     font-size: inherit;
+  }
+
+  /*
+   * LAYOUT INFLATION GUARD:
+   * Clamp max line-height and prevent unexpected box growth
+   * when switching between EN ↔ BN fonts.
+   */
+  .lang-bn .container,
+  .lang-bn .section-padding {
+    box-sizing: border-box;
+    max-width: 100%;
   }
 }
 

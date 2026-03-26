@@ -10,6 +10,16 @@ import { supabase } from "@/integrations/supabase/client";
 import { ImageUpload } from "@/components/ui/image-upload";
 import { BilingualInput } from "@/components/BilingualInput";
 import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+const FONT_SIZE_OPTIONS = [
+  { value: "14px", label: "14px — Small" },
+  { value: "16px", label: "16px — Default" },
+  { value: "18px", label: "18px — Medium" },
+  { value: "20px", label: "20px — Large" },
+  { value: "22px", label: "22px — X-Large" },
+  { value: "24px", label: "24px — XX-Large" },
+];
 
 export default function AdminSiteSettings() {
   const { toast } = useToast();
@@ -19,6 +29,8 @@ export default function AdminSiteSettings() {
     welcome_title: "", welcome_title_bn: "",
     welcome_subtitle: "", welcome_subtitle_bn: "",
     bangla_enabled: true,
+    font_size_en: "18px",
+    font_size_bn: "20px",
   });
 
   const { data, isLoading } = useQuery({
@@ -36,6 +48,8 @@ export default function AdminSiteSettings() {
       welcome_title: data.welcome_title || "", welcome_title_bn: (data as any).welcome_title_bn || "",
       welcome_subtitle: data.welcome_subtitle || "", welcome_subtitle_bn: (data as any).welcome_subtitle_bn || "",
       bangla_enabled: (data as any).bangla_enabled ?? true,
+      font_size_en: (data as any).font_size_en || "18px",
+      font_size_bn: (data as any).font_size_bn || "20px",
     });
   }, [data]);
 
@@ -55,7 +69,7 @@ export default function AdminSiteSettings() {
     <div className="space-y-6 max-w-2xl">
       <div>
         <h1 className="font-display text-2xl font-bold">Site Settings</h1>
-        <p className="text-sm text-muted-foreground">Manage site name, logo, and welcome text</p>
+        <p className="text-sm text-muted-foreground">Manage site name, logo, welcome text, and typography</p>
       </div>
       <Card>
         <CardHeader><CardTitle>General Settings</CardTitle></CardHeader>
@@ -73,6 +87,47 @@ export default function AdminSiteSettings() {
               <Switch checked={form.bangla_enabled} onCheckedChange={v => setForm(p => ({ ...p, bangla_enabled: v }))} />
             </div>
             <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? "Saving..." : "Save Settings"}</Button>
+          </form>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader><CardTitle>Typography / Font Sizes</CardTitle></CardHeader>
+        <CardContent>
+          <form onSubmit={e => { e.preventDefault(); mutation.mutate(); }} className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Control the base font size for desktop/laptop screens (≥ 1024px). English uses Georgia (serif), Bangla uses Ekushey.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <Label>English Font Size (Desktop)</Label>
+                <Select value={form.font_size_en} onValueChange={v => setForm(p => ({ ...p, font_size_en: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {FONT_SIZE_OPTIONS.map(o => (
+                      <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground mt-1">Font: Georgia (serif)</p>
+              </div>
+              <div>
+                <Label>Bangla Font Size (Desktop)</Label>
+                <Select value={form.font_size_bn} onValueChange={v => setForm(p => ({ ...p, font_size_bn: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {FONT_SIZE_OPTIONS.map(o => (
+                      <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground mt-1">Font: Ekushey (Bengali only)</p>
+              </div>
+            </div>
+            <div className="rounded-lg border border-info/30 bg-info/5 p-3 text-sm text-muted-foreground">
+              <strong>Preview:</strong> English text at <strong>{form.font_size_en}</strong>, Bangla text at <strong>{form.font_size_bn}</strong> on screens ≥ 1024px. Mobile sizes remain at browser default (16px).
+            </div>
+            <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? "Saving..." : "Save Typography"}</Button>
           </form>
         </CardContent>
       </Card>
