@@ -377,6 +377,10 @@ export default function AdminStaticPages() {
                             </Select>
                           </div>
                         </div>
+                        <div>
+                          <Label>Heading Text (বাংলা)</Label>
+                          <Input value={block.text_bn || ""} onChange={e => updateBlock(block.id, { text_bn: e.target.value })} placeholder="শিরোনাম লিখুন..." className="font-bangla" />
+                        </div>
                       </div>
                     )}
 
