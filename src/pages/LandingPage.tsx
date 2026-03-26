@@ -74,9 +74,14 @@ export default function LandingPage() {
   const heroTitle = t(hero?.title, hero?.title_bn) || t(siteSettings?.welcome_title, siteSettings?.welcome_title_bn);
   const heroContent = t(hero?.content, hero?.content_bn) || t(siteSettings?.welcome_subtitle, siteSettings?.welcome_subtitle_bn);
   const hasHeroText = !!(heroTitle?.trim() || heroContent?.trim());
-  const h1Size = (siteSettings as any)?.h1_size || "4xl";
-  const h2Size = (siteSettings as any)?.h2_size || "3xl";
-  const h3Size = (siteSettings as any)?.h3_size || "lg";
+  const sizeMap: Record<string, string> = {
+    sm: "0.875rem", base: "1rem", lg: "1.125rem", xl: "1.25rem",
+    "2xl": "1.5rem", "3xl": "1.875rem", "4xl": "2.25rem",
+    "5xl": "3rem", "6xl": "3.75rem", "7xl": "4.5rem",
+  };
+  const h1FontSize = sizeMap[(siteSettings as any)?.h1_size || "4xl"] || "2.25rem";
+  const h2FontSize = sizeMap[(siteSettings as any)?.h2_size || "3xl"] || "1.875rem";
+  const h3FontSize = sizeMap[(siteSettings as any)?.h3_size || "lg"] || "1.125rem";
   const categoryNames = ["All", ...(categories?.map((c: any) => t(c.name, c.name_bn)) || [])];
 
   const filteredCourses = (courses || []).filter((c: any) => {
