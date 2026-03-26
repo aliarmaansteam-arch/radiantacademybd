@@ -920,6 +920,8 @@ export type Database = {
           logo_url: string | null
           site_name: string
           site_name_bn: string | null
+          site_name_size: string | null
+          subtitle_size: string | null
           team_heading: string | null
           team_heading_bn: string | null
           updated_at: string
@@ -942,6 +944,8 @@ export type Database = {
           logo_url?: string | null
           site_name?: string
           site_name_bn?: string | null
+          site_name_size?: string | null
+          subtitle_size?: string | null
           team_heading?: string | null
           team_heading_bn?: string | null
           updated_at?: string
@@ -964,6 +968,8 @@ export type Database = {
           logo_url?: string | null
           site_name?: string
           site_name_bn?: string | null
+          site_name_size?: string | null
+          subtitle_size?: string | null
           team_heading?: string | null
           team_heading_bn?: string | null
           updated_at?: string
