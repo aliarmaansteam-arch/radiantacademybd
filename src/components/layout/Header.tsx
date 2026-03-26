@@ -50,25 +50,26 @@ export function Header() {
           ) : (
             <GraduationCap className="h-10 w-10 text-primary" />
           )}
-          <span className="font-display text-xl font-bold text-foreground">
-            {siteSettings?.site_name || "Academy"}
-          </span>
+           <span className={`font-display text-xl font-bold text-foreground ${language === "bn" ? "font-bangla" : ""}`}>
+             {t(siteSettings?.site_name, siteSettings?.site_name_bn) || "Academy"}
+           </span>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-1">
-          {visibleLinks.map((link: any) => (
-            <Link
-              key={link.id}
-              to={link.path}
-              className={`nav-pill ${location.pathname === link.path ? "nav-pill-active" : ""}`}
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
+         <nav className="hidden md:flex items-center gap-1">
+           {visibleLinks.map((link: any) => (
+             <Link
+               key={link.id}
+               to={link.path}
+               className={`nav-pill ${location.pathname === link.path ? "nav-pill-active" : ""} ${language === "bn" ? "font-bangla" : ""}`}
+             >
+               {t(link.label, link.label_bn)}
+             </Link>
+           ))}
+         </nav>
 
-        <div className="hidden md:flex items-center gap-2">
-          <ThemeToggle />
+         <div className="hidden md:flex items-center gap-2">
+           <LanguageToggle />
+           <ThemeToggle />
           {user ? (
             <>
               <Button variant="outline" size="sm" asChild>
@@ -94,8 +95,9 @@ export function Header() {
           )}
         </div>
 
-        <div className="flex md:hidden items-center gap-2">
-          <ThemeToggle />
+         <div className="flex md:hidden items-center gap-2">
+           <LanguageToggle />
+           <ThemeToggle />
           <Button variant="ghost" size="icon" onClick={() => setMobileOpen(!mobileOpen)}>
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </Button>
