@@ -434,13 +434,25 @@ export default function AdminStaticPages() {
 
                     {(block.type === "text" || block.type === "text_image") && (
                       <div className="space-y-2">
-                        <div>
-                          <Label>Block Title (optional)</Label>
-                          <Input value={block.title || ""} onChange={e => updateBlock(block.id, { title: e.target.value })} placeholder="Enter block title..." />
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <Label>Block Title (optional)</Label>
+                            <Input value={block.title || ""} onChange={e => updateBlock(block.id, { title: e.target.value })} placeholder="Enter block title..." />
+                          </div>
+                          <div>
+                            <Label>Block Title (বাংলা)</Label>
+                            <Input value={block.title_bn || ""} onChange={e => updateBlock(block.id, { title_bn: e.target.value })} placeholder="ব্লক শিরোনাম..." className="font-bangla" />
+                          </div>
                         </div>
-                        <div>
-                          <Label>Text</Label>
-                          <Textarea value={block.text || ""} onChange={e => updateBlock(block.id, { text: e.target.value })} rows={4} />
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <Label>Text</Label>
+                            <Textarea value={block.text || ""} onChange={e => updateBlock(block.id, { text: e.target.value })} rows={4} />
+                          </div>
+                          <div>
+                            <Label>Text (বাংলা)</Label>
+                            <Textarea value={block.text_bn || ""} onChange={e => updateBlock(block.id, { text_bn: e.target.value })} rows={4} className="font-bangla" placeholder="বাংলায় লিখুন..." />
+                          </div>
                         </div>
                       </div>
                     )}
