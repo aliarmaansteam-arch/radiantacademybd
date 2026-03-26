@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Search, ArrowRight, BookOpen, Loader2 } from "lucide-react";
+import { Search, ArrowRight, BookOpen, Loader2, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -84,11 +84,28 @@ export default function LandingPage() {
   const h3FontSize = sizeMap[(siteSettings as any)?.h3_size || "lg"] || "1.125rem";
   const subtitleFontSize = sizeMap[(siteSettings as any)?.subtitle_size || "lg"] || "1.125rem";
   const siteNameFontSize = sizeMap[(siteSettings as any)?.site_name_size || "2xl"] || "1.5rem";
-  const categoryNames = ["All", ...(categories?.map((c: any) => t(c.name, c.name_bn)) || [])];
+  const parentCategories = (categories || []).filter((c: any) => !c.parent_id);
+  const getChildren = (parentId: string) => (categories || []).filter((c: any) => c.parent_id === parentId);
+  const [expandedParent, setExpandedParent] = useState<string | null>(null);
+
+  // Collect all selected category IDs for filtering
+  const getSelectedCategoryIds = (): string[] | null => {
+    if (selectedCategory === "All") return null;
+    // Find the category by translated name
+    const match = (categories || []).find((c: any) => t(c.name, c.name_bn) === selectedCategory);
+    if (!match) return null;
+    // If it's a parent, include it + all its children
+    if (!match.parent_id) {
+      const childIds = getChildren(match.id).map((c: any) => c.id);
+      return [match.id, ...childIds];
+    }
+    return [match.id];
+  };
+
+  const selectedIds = getSelectedCategoryIds();
 
   const filteredCourses = (courses || []).filter((c: any) => {
-    const catName = t(c.course_categories?.name, c.course_categories?.name_bn) || "";
-    const matchCategory = selectedCategory === "All" || catName === selectedCategory;
+    const matchCategory = !selectedIds || selectedIds.includes(c.category_id);
     const courseTitle = t(c.title, c.title_bn);
     const matchSearch = courseTitle.toLowerCase().includes(searchQuery.toLowerCase());
     return matchCategory && matchSearch;
@@ -145,17 +162,59 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center gap-4 mb-8 text-3xl">
-              <div className="flex gap-2 overflow-x-auto pb-2 sm:pb-0 sm:flex-wrap justify-start sm:justify-center no-scrollbar">
-                {categoryNames.map(cat => (
+            <div className="flex flex-col sm:flex-row items-start gap-4 mb-8">
+              <div className="flex flex-col items-start sm:items-center gap-2 w-full">
+                <div className="flex gap-2 overflow-x-auto pb-2 sm:pb-0 sm:flex-wrap justify-start sm:justify-center no-scrollbar">
                   <button
-                    key={cat}
-                    onClick={() => setSelectedCategory(cat)}
-                    className={`nav-pill ${selectedCategory === cat ? "nav-pill-active" : ""} ${bn ? "font-bangla" : ""}`}
+                    onClick={() => { setSelectedCategory("All"); setExpandedParent(null); }}
+                    className={`nav-pill ${selectedCategory === "All" ? "nav-pill-active" : ""} ${bn ? "font-bangla" : ""}`}
                   >
-                    {cat === "All" ? (bn ? "সকল" : "All") : cat}
+                    {bn ? "সকল" : "All"}
                   </button>
-                ))}
+                  {parentCategories.map((cat: any) => {
+                    const catName = t(cat.name, cat.name_bn);
+                    const isExpanded = expandedParent === cat.id;
+                    const children = getChildren(cat.id);
+                    const hasChildren = children.length > 0;
+                    return (
+                      <button
+                        key={cat.id}
+                        onClick={() => {
+                          if (hasChildren) {
+                            setExpandedParent(isExpanded ? null : cat.id);
+                            setSelectedCategory(catName);
+                          } else {
+                            setSelectedCategory(catName);
+                            setExpandedParent(null);
+                          }
+                        }}
+                        aria-expanded={hasChildren ? isExpanded : undefined}
+                        className={`nav-pill inline-flex items-center gap-1 ${selectedCategory === catName ? "nav-pill-active" : ""} ${bn ? "font-bangla" : ""}`}
+                      >
+                        {catName}
+                        {hasChildren && (
+                          <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} aria-hidden />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+                {expandedParent && (
+                  <div className="flex gap-2 overflow-x-auto pb-2 sm:pb-0 sm:flex-wrap justify-start sm:justify-center no-scrollbar animate-in slide-in-from-top-2 duration-150">
+                    {getChildren(expandedParent).map((sub: any) => {
+                      const subName = t(sub.name, sub.name_bn);
+                      return (
+                        <button
+                          key={sub.id}
+                          onClick={() => setSelectedCategory(subName)}
+                          className={`nav-pill text-sm ${selectedCategory === subName ? "nav-pill-active" : ""} ${bn ? "font-bangla" : ""}`}
+                        >
+                          {subName}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
               <div className="relative w-full sm:w-64 ml-auto">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
