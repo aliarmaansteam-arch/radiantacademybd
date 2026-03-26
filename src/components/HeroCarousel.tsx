@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { cn } from "@/lib/utils";
 
@@ -23,7 +23,6 @@ export function HeroCarousel({ images, className }: Props) {
     return () => { emblaApi.off("select", onSelect); };
   }, [emblaApi, onSelect]);
 
-  // Auto-swipe every 4 seconds
   useEffect(() => {
     if (!emblaApi || images.length <= 1) return;
     const interval = setInterval(() => {
@@ -37,21 +36,35 @@ export function HeroCarousel({ images, className }: Props) {
   }, [emblaApi]);
 
   if (images.length === 0) return null;
+
   if (images.length === 1) {
     return (
-      <div className={cn("absolute inset-0", className)}>
-        <img src={images[0]} alt="Hero" className="w-full h-full object-cover sm:object-cover object-center" loading="eager" fetchPriority="high" />
+      <div className={cn("w-full h-full", className)}>
+        <img
+          src={images[0]}
+          alt="Hero"
+          className="w-full h-full object-contain"
+          loading="eager"
+          fetchPriority="high"
+          sizes="100vw"
+        />
       </div>
     );
   }
 
   return (
-    <div className={cn("absolute inset-0", className)}>
+    <div className={cn("w-full h-full", className)}>
       <div ref={emblaRef} className="overflow-hidden h-full">
         <div className="flex h-full">
           {images.map((img, i) => (
-            <div key={i} className="flex-[0_0_100%] min-w-0 h-full">
-              <img src={img} alt={`Slide ${i + 1}`} className="w-full h-full object-cover" loading={i === 0 ? "eager" : "lazy"} />
+            <div key={i} className="flex-[0_0_100%] min-w-0 h-full flex items-center justify-center">
+              <img
+                src={img}
+                alt={`Slide ${i + 1}`}
+                className="w-full h-full object-contain"
+                loading={i === 0 ? "eager" : "lazy"}
+                sizes="100vw"
+              />
             </div>
           ))}
         </div>

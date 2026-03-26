@@ -133,13 +133,13 @@ export default function DynamicPage() {
                   )}
                   <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 items-center`}>
                     {block.imagePosition === "left" && block.imageUrl && (
-                      <img src={block.imageUrl} alt="" className="w-full rounded-lg" />
+                      <img src={block.imageUrl} alt="" className="w-full rounded-lg object-contain max-h-[50vh]" loading="lazy" />
                     )}
                     <div className={`prose prose-lg max-w-none dark:prose-invert whitespace-pre-wrap text-card-foreground ${bn ? "font-bangla" : ""}`}>
                       {bn ? (block.text_bn || block.text) : block.text}
                     </div>
                     {block.imagePosition !== "left" && block.imageUrl && (
-                      <img src={block.imageUrl} alt="" className="w-full rounded-lg" />
+                      <img src={block.imageUrl} alt="" className="w-full rounded-lg object-contain max-h-[50vh]" loading="lazy" />
                     )}
                   </div>
                 </div>
@@ -148,7 +148,7 @@ export default function DynamicPage() {
                 <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                     {(block.images || []).filter(Boolean).map((img, idx) => (
-                      <img key={idx} src={img} alt="" className="w-full rounded-lg aspect-square object-cover" />
+                      <img key={idx} src={img} alt="" className="w-full rounded-lg aspect-square object-contain bg-muted" loading="lazy" sizes="(max-width: 768px) 50vw, 33vw" />
                     ))}
                   </div>
                 </div>
