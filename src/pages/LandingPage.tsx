@@ -162,57 +162,63 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-start gap-4 mb-8">
+            <div className="flex flex-col gap-4 mb-8">
               <div className="flex flex-col items-start sm:items-center gap-2 w-full">
-                <div className="flex gap-2 overflow-x-auto pb-2 sm:pb-0 sm:flex-wrap justify-start sm:justify-center no-scrollbar">
-                  <button
-                    onClick={() => { setSelectedCategory("All"); setExpandedParent(null); }}
-                    className={`nav-pill ${selectedCategory === "All" ? "nav-pill-active" : ""} ${bn ? "font-bangla" : ""}`}
-                  >
-                    {bn ? "সকল" : "All"}
-                  </button>
-                  {parentCategories.map((cat: any) => {
-                    const catName = t(cat.name, cat.name_bn);
-                    const isExpanded = expandedParent === cat.id;
-                    const children = getChildren(cat.id);
-                    const hasChildren = children.length > 0;
-                    return (
-                      <button
-                        key={cat.id}
-                        onClick={() => {
-                          if (hasChildren) {
-                            setExpandedParent(isExpanded ? null : cat.id);
-                            setSelectedCategory(catName);
-                          } else {
-                            setSelectedCategory(catName);
-                            setExpandedParent(null);
-                          }
-                        }}
-                        aria-expanded={hasChildren ? isExpanded : undefined}
-                        className={`nav-pill inline-flex items-center gap-1 ${selectedCategory === catName ? "nav-pill-active" : ""} ${bn ? "font-bangla" : ""}`}
-                      >
-                        {catName}
-                        {hasChildren && (
-                          <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} aria-hidden />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-                {expandedParent && (
-                  <div className="flex gap-2 overflow-x-auto pb-2 sm:pb-0 sm:flex-wrap justify-start sm:justify-center no-scrollbar animate-in slide-in-from-top-2 duration-150">
-                    {getChildren(expandedParent).map((sub: any) => {
-                      const subName = t(sub.name, sub.name_bn);
+                {/* Parent categories - swipeable on mobile */}
+                <div className="w-full overflow-x-auto pb-2 no-scrollbar snap-x snap-mandatory scroll-smooth touch-pan-x">
+                  <div className="flex gap-2 sm:flex-wrap sm:justify-center w-max sm:w-auto px-1">
+                    <button
+                      onClick={() => { setSelectedCategory("All"); setExpandedParent(null); }}
+                      className={`nav-pill whitespace-nowrap shrink-0 snap-start ${selectedCategory === "All" ? "nav-pill-active" : ""} ${bn ? "font-bangla" : ""}`}
+                    >
+                      {bn ? "সকল" : "All"}
+                    </button>
+                    {parentCategories.map((cat: any) => {
+                      const catName = t(cat.name, cat.name_bn);
+                      const isExpanded = expandedParent === cat.id;
+                      const children = getChildren(cat.id);
+                      const hasChildren = children.length > 0;
                       return (
                         <button
-                          key={sub.id}
-                          onClick={() => setSelectedCategory(subName)}
-                          className={`nav-pill text-sm ${selectedCategory === subName ? "nav-pill-active" : ""} ${bn ? "font-bangla" : ""}`}
+                          key={cat.id}
+                          onClick={() => {
+                            if (hasChildren) {
+                              setExpandedParent(isExpanded ? null : cat.id);
+                              setSelectedCategory(catName);
+                            } else {
+                              setSelectedCategory(catName);
+                              setExpandedParent(null);
+                            }
+                          }}
+                          aria-expanded={hasChildren ? isExpanded : undefined}
+                          className={`nav-pill whitespace-nowrap shrink-0 snap-start inline-flex items-center gap-1 ${selectedCategory === catName ? "nav-pill-active" : ""} ${bn ? "font-bangla" : ""}`}
                         >
-                          {subName}
+                          {catName}
+                          {hasChildren && (
+                            <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} aria-hidden />
+                          )}
                         </button>
                       );
                     })}
+                  </div>
+                </div>
+                {/* Subcategories - also swipeable on mobile */}
+                {expandedParent && (
+                  <div className="w-full overflow-x-auto pb-2 no-scrollbar snap-x snap-mandatory scroll-smooth touch-pan-x animate-in slide-in-from-top-2 duration-150">
+                    <div className="flex gap-2 sm:flex-wrap sm:justify-center w-max sm:w-auto px-1">
+                      {getChildren(expandedParent).map((sub: any) => {
+                        const subName = t(sub.name, sub.name_bn);
+                        return (
+                          <button
+                            key={sub.id}
+                            onClick={() => setSelectedCategory(subName)}
+                            className={`nav-pill whitespace-nowrap shrink-0 snap-start text-sm ${selectedCategory === subName ? "nav-pill-active" : ""} ${bn ? "font-bangla" : ""}`}
+                          >
+                            {subName}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
               </div>
