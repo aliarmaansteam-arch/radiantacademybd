@@ -111,10 +111,10 @@ export function Header() {
               <Link
                 key={link.id}
                 to={link.path}
-                className={`nav-pill ${location.pathname === link.path ? "nav-pill-active" : ""}`}
+                className={`nav-pill ${location.pathname === link.path ? "nav-pill-active" : ""} ${language === "bn" ? "font-bangla" : ""}`}
                 onClick={() => setMobileOpen(false)}
               >
-                {link.label}
+                {t(link.label, link.label_bn)}
               </Link>
             ))}
           </nav>
