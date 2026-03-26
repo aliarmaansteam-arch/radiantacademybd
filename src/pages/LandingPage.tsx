@@ -87,7 +87,7 @@ export default function LandingPage() {
   return (
     <div>
       {/* Hero Section */}
-      <section className="relative min-h-[500px] flex items-center overflow-hidden">
+      <section className="relative min-h-[300px] sm:min-h-[400px] md:min-h-[500px] flex items-center overflow-hidden">
         {heroImages.length > 0 ? (
           <>
             <HeroCarousel images={heroImages} />
@@ -104,10 +104,10 @@ export default function LandingPage() {
               transition={{ duration: 0.6 }}
               className="max-w-2xl"
             >
-              <h1 className={`font-display text-4xl md:text-6xl font-bold text-white mb-4 leading-tight ${bn ? "font-bangla" : ""}`}>
+              <h1 className={`font-display text-2xl sm:text-4xl md:text-6xl font-bold text-white mb-3 md:mb-4 leading-tight ${bn ? "font-bangla" : ""}`}>
                 {heroTitle || "Welcome"}
               </h1>
-              <p className={`text-white/85 text-lg md:text-xl mb-8 leading-relaxed ${bn ? "font-bangla" : ""}`}>
+              <p className={`text-white/85 text-base sm:text-lg md:text-xl mb-6 md:mb-8 leading-relaxed ${bn ? "font-bangla" : ""}`}>
                 {heroContent || ""}
               </p>
               {hero?.button_text && (
@@ -135,8 +135,8 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center gap-4 mb-8">
-              <div className="flex gap-2 flex-wrap justify-center">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 mb-8">
+              <div className="flex gap-2 overflow-x-auto pb-2 sm:pb-0 sm:flex-wrap justify-start sm:justify-center no-scrollbar">
                 {categoryNames.map(cat => (
                   <button
                     key={cat}
@@ -252,7 +252,7 @@ function TeamMessagesSection({ messages }: { messages: any[] }) {
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
               >
-                <Card className="card-hover text-center p-8">
+                <Card className="card-hover text-center p-5 sm:p-8">
                   <div className="mb-4 flex justify-center">
                     <Avatar className="w-24 h-24 border-4 border-primary/20">
                       {msg.image_url ? <AvatarImage src={msg.image_url} alt={t(msg.author_name, msg.author_name_bn)} /> : null}
