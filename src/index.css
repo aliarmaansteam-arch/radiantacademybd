@@ -132,7 +132,7 @@
   }
   .bangla-text,
   .font-bangla {
-    font-family: "Mehdi Ekushey", "Noto Sans Bengali", sans-serif !important;
+    font-family: "Mehdi Ekushey", "Playfair Display", Georgia, serif !important;
     line-height: 1.7 !important;
   }
   h1.font-bangla, h2.font-bangla, h3.font-bangla, h4.font-bangla,

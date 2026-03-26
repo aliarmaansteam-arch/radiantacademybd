@@ -1,9 +1,7 @@
-export { default as AdminLanding } from "./AdminLanding";
 export { default as AdminNavLinks } from "./AdminNavLinks";
 export { default as AdminFooter } from "./AdminFooter";
 export { default as AdminSocialLinks } from "./AdminSocialLinks";
 export { default as AdminSiteSettings } from "./AdminSiteSettings";
-export { default as AdminFloatingImages } from "./AdminFloatingImages";
 export { default as AdminStaticPages } from "./AdminStaticPages";
 export { default as AdminMessages } from "./AdminMessages";
 export { default as AdminStudents } from "./AdminStudents";
