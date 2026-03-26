@@ -259,16 +259,63 @@ export default function AdminLandingEditor() {
           </Card>
 
           <Card>
+            <CardHeader><CardTitle className="flex items-center gap-2"><Type className="h-5 w-5" />Typography Sizes</CardTitle></CardHeader>
+            <CardContent className="space-y-6">
+              {heroForm && (
+                <>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="space-y-2">
+                      <Label className="font-semibold">H1 — Hero Title Size</Label>
+                      <Select value={heroForm.h1_size} onValueChange={v => setHeroForm((p: any) => ({ ...p, h1_size: v }))}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {H1_SIZES.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                      <p className={`font-display font-bold text-${heroForm.h1_size.split(" ")[0]} leading-tight`}>Aa আ</p>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="font-semibold">H2 — Section Headings</Label>
+                      <Select value={heroForm.h2_size} onValueChange={v => setHeroForm((p: any) => ({ ...p, h2_size: v }))}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {H2_SIZES.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                      <p className={`font-display font-bold text-${heroForm.h2_size.split(" ")[0]} leading-tight`}>Aa আ</p>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="font-semibold">H3 — Card Titles</Label>
+                      <Select value={heroForm.h3_size} onValueChange={v => setHeroForm((p: any) => ({ ...p, h3_size: v }))}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {H3_SIZES.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                      <p className={`font-display font-semibold text-${heroForm.h3_size} leading-tight`}>Aa আ</p>
+                    </div>
+                  </div>
+                  <div className="pt-2">
+                    <Button onClick={() => saveHero.mutate()} disabled={saveHero.isPending}>
+                      {saveHero.isPending ? "Saving..." : "Save Typography Settings"}
+                    </Button>
+                  </div>
+                </>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><Type className="h-5 w-5" />Typography Guide</CardTitle>
             </CardHeader>
             <CardContent className="text-sm text-muted-foreground space-y-2">
               <p><strong>H1</strong> — Hero title (Welcome Title above). Displayed large on the landing hero section.</p>
-              <p><strong>H2</strong> — Section headings like "Our Courses", "Messages from Our Team". Controlled by each content section's title.</p>
-              <p><strong>H3</strong> — Card titles (course names, team member names). Set in the Courses or Messages admin panels.</p>
+              <p><strong>H2</strong> — Section headings like "Our Courses", "Messages from Our Team".</p>
+              <p><strong>H3</strong> — Card titles (course names, team member names).</p>
               <p><strong>Carousel Images</strong> — Managed per section below. The featured (hero) section's images become the hero carousel.</p>
               <p className="text-xs mt-3 border-t pt-3 border-border">
-                <strong>Font behavior:</strong> English text uses serif (Playfair Display) for headings. Bangla text uses Mehdi Ekushey Unicode for all Bangla content. When in Bangla mode, English text within the page renders in serif.
+                <strong>Font behavior:</strong> English text uses serif (Playfair Display) for headings. Bangla text uses Mehdi Ekushey Unicode. When in Bangla mode, English text renders in serif.
               </p>
             </CardContent>
           </Card>
