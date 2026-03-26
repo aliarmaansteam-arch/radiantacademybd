@@ -48,6 +48,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <LanguageProvider>
           <AuthProvider>
             <Routes>
               {/* Public */}
