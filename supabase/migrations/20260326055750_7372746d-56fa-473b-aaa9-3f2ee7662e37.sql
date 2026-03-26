@@ -1,0 +1,4 @@
+ALTER TABLE public.site_settings
+  ADD COLUMN IF NOT EXISTS h1_size TEXT DEFAULT '2xl sm:4xl md:6xl',
+  ADD COLUMN IF NOT EXISTS h2_size TEXT DEFAULT '3xl md:4xl',
+  ADD COLUMN IF NOT EXISTS h3_size TEXT DEFAULT 'lg';
