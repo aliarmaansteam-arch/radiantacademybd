@@ -23,14 +23,6 @@ function parseImages(imageUrl: string | null): string[] {
   return [];
 }
 
-function sizeToClasses(size: string): string {
-  return size.split(" ").map(part => {
-    const colonIdx = part.lastIndexOf(":");
-    if (colonIdx > -1) return part.slice(0, colonIdx + 1) + "text-" + part.slice(colonIdx + 1);
-    return "text-" + part;
-  }).join(" ");
-}
-
 export default function LandingPage() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
@@ -82,9 +74,9 @@ export default function LandingPage() {
   const heroTitle = t(hero?.title, hero?.title_bn) || t(siteSettings?.welcome_title, siteSettings?.welcome_title_bn);
   const heroContent = t(hero?.content, hero?.content_bn) || t(siteSettings?.welcome_subtitle, siteSettings?.welcome_subtitle_bn);
   const hasHeroText = !!(heroTitle?.trim() || heroContent?.trim());
-  const h1Class = sizeToClasses((siteSettings as any)?.h1_size || "2xl sm:4xl md:6xl");
-  const h2Class = sizeToClasses((siteSettings as any)?.h2_size || "3xl md:4xl");
-  const h3Class = sizeToClasses((siteSettings as any)?.h3_size || "lg");
+  const h1Size = (siteSettings as any)?.h1_size || "4xl";
+  const h2Size = (siteSettings as any)?.h2_size || "3xl";
+  const h3Size = (siteSettings as any)?.h3_size || "lg";
   const categoryNames = ["All", ...(categories?.map((c: any) => t(c.name, c.name_bn)) || [])];
 
   const filteredCourses = (courses || []).filter((c: any) => {
