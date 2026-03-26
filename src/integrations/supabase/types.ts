@@ -821,6 +821,7 @@ export type Database = {
           is_visible: boolean
           label: string
           label_bn: string | null
+          parent_id: string | null
           path: string
           sort_order: number
         }
@@ -830,6 +831,7 @@ export type Database = {
           is_visible?: boolean
           label: string
           label_bn?: string | null
+          parent_id?: string | null
           path: string
           sort_order?: number
         }
@@ -839,10 +841,19 @@ export type Database = {
           is_visible?: boolean
           label?: string
           label_bn?: string | null
+          parent_id?: string | null
           path?: string
           sort_order?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "nav_links_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "nav_links"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       notices: {
         Row: {
