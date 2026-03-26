@@ -89,6 +89,11 @@ function PageLoader() {
   );
 }
 
+function FontSizeInjector() {
+  useDynamicFontSize();
+  return null;
+}
+
 const App = () => (
   <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
     <QueryClientProvider client={queryClient}>
