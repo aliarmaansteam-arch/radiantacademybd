@@ -8,11 +8,16 @@ import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ImageUpload } from "@/components/ui/image-upload";
+import { BilingualInput } from "@/components/BilingualInput";
 
 export default function AdminSiteSettings() {
   const { toast } = useToast();
   const qc = useQueryClient();
-  const [form, setForm] = useState({ site_name: "", logo_url: "", welcome_title: "", welcome_subtitle: "" });
+  const [form, setForm] = useState({
+    site_name: "", site_name_bn: "", logo_url: "",
+    welcome_title: "", welcome_title_bn: "",
+    welcome_subtitle: "", welcome_subtitle_bn: "",
+  });
 
   const { data, isLoading } = useQuery({
     queryKey: ["site_settings"],
@@ -23,13 +28,18 @@ export default function AdminSiteSettings() {
   });
 
   useEffect(() => {
-    if (data) setForm({ site_name: data.site_name || "", logo_url: data.logo_url || "", welcome_title: data.welcome_title || "", welcome_subtitle: data.welcome_subtitle || "" });
+    if (data) setForm({
+      site_name: data.site_name || "", site_name_bn: (data as any).site_name_bn || "",
+      logo_url: data.logo_url || "",
+      welcome_title: data.welcome_title || "", welcome_title_bn: (data as any).welcome_title_bn || "",
+      welcome_subtitle: data.welcome_subtitle || "", welcome_subtitle_bn: (data as any).welcome_subtitle_bn || "",
+    });
   }, [data]);
 
   const mutation = useMutation({
     mutationFn: async () => {
       if (!data?.id) return;
-      const { error } = await supabase.from("site_settings").update({ ...form, updated_at: new Date().toISOString() }).eq("id", data.id);
+      const { error } = await supabase.from("site_settings").update({ ...form, updated_at: new Date().toISOString() } as any).eq("id", data.id);
       if (error) throw error;
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["site_settings"] }); toast({ title: "Settings saved" }); },
@@ -48,10 +58,10 @@ export default function AdminSiteSettings() {
         <CardHeader><CardTitle>General Settings</CardTitle></CardHeader>
         <CardContent>
           <form onSubmit={e => { e.preventDefault(); mutation.mutate(); }} className="space-y-4">
-            <div><Label>Site Name</Label><Input value={form.site_name} onChange={e => setForm(p => ({ ...p, site_name: e.target.value }))} /></div>
+            <BilingualInput label="Site Name" value={form.site_name} valueBn={form.site_name_bn} onChange={v => setForm(p => ({ ...p, site_name: v }))} onChangeBn={v => setForm(p => ({ ...p, site_name_bn: v }))} />
             <div><Label>Logo</Label><ImageUpload bucket="course-images" folder="site" value={form.logo_url} onChange={url => setForm(p => ({ ...p, logo_url: url }))} /></div>
-            <div><Label>Welcome Title</Label><Input value={form.welcome_title} onChange={e => setForm(p => ({ ...p, welcome_title: e.target.value }))} /></div>
-            <div><Label>Welcome Subtitle</Label><Input value={form.welcome_subtitle} onChange={e => setForm(p => ({ ...p, welcome_subtitle: e.target.value }))} /></div>
+            <BilingualInput label="Welcome Title" value={form.welcome_title} valueBn={form.welcome_title_bn} onChange={v => setForm(p => ({ ...p, welcome_title: v }))} onChangeBn={v => setForm(p => ({ ...p, welcome_title_bn: v }))} />
+            <BilingualInput label="Welcome Subtitle" value={form.welcome_subtitle} valueBn={form.welcome_subtitle_bn} onChange={v => setForm(p => ({ ...p, welcome_subtitle: v }))} onChangeBn={v => setForm(p => ({ ...p, welcome_subtitle_bn: v }))} />
             <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? "Saving..." : "Save Settings"}</Button>
           </form>
         </CardContent>

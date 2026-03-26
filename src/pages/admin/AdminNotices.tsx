@@ -3,7 +3,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -11,8 +10,9 @@ import { Plus, Pencil, Trash2, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { BilingualInput } from "@/components/BilingualInput";
 
-const empty = { title: "", content: "", date: new Date().toISOString().split("T")[0], is_active: true, attachment_url: "" };
+const empty = { title: "", title_bn: "", content: "", content_bn: "", date: new Date().toISOString().split("T")[0], is_active: true, attachment_url: "" };
 
 export default function AdminNotices() {
   const { toast } = useToast();
@@ -29,8 +29,8 @@ export default function AdminNotices() {
   const save = useMutation({
     mutationFn: async () => {
       const payload = { ...form, attachment_url: form.attachment_url || null };
-      if (editing) { const { error } = await supabase.from("notices").update(payload).eq("id", editing.id); if (error) throw error; }
-      else { const { error } = await supabase.from("notices").insert(payload); if (error) throw error; }
+      if (editing) { const { error } = await supabase.from("notices").update(payload as any).eq("id", editing.id); if (error) throw error; }
+      else { const { error } = await supabase.from("notices").insert(payload as any); if (error) throw error; }
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin_notices"] }); qc.invalidateQueries({ queryKey: ["notices"] }); setOpen(false); toast({ title: "Saved" }); },
     onError: (e: any) => toast({ title: "Error", description: e.message, variant: "destructive" }),
@@ -42,7 +42,15 @@ export default function AdminNotices() {
   });
 
   const openNew = () => { setEditing(null); setForm(empty); setOpen(true); };
-  const openEdit = (item: any) => { setEditing(item); setForm({ title: item.title, content: item.content || "", date: item.date, is_active: item.is_active, attachment_url: item.attachment_url || "" }); setOpen(true); };
+  const openEdit = (item: any) => {
+    setEditing(item);
+    setForm({
+      title: item.title, title_bn: item.title_bn || "",
+      content: item.content || "", content_bn: item.content_bn || "",
+      date: item.date, is_active: item.is_active, attachment_url: item.attachment_url || "",
+    });
+    setOpen(true);
+  };
 
   if (isLoading) return <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
 
@@ -71,11 +79,11 @@ export default function AdminNotices() {
       </CardContent></Card>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>{editing ? "Edit" : "Add"} Notice</DialogTitle></DialogHeader>
           <form onSubmit={e => { e.preventDefault(); save.mutate(); }} className="space-y-4">
-            <div><Label>Title</Label><Input value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))} required /></div>
-            <div><Label>Content</Label><Textarea value={form.content} onChange={e => setForm(p => ({ ...p, content: e.target.value }))} rows={4} /></div>
+            <BilingualInput label="Title" value={form.title} valueBn={form.title_bn} onChange={v => setForm(p => ({ ...p, title: v }))} onChangeBn={v => setForm(p => ({ ...p, title_bn: v }))} required />
+            <BilingualInput label="Content" value={form.content} valueBn={form.content_bn} onChange={v => setForm(p => ({ ...p, content: v }))} onChangeBn={v => setForm(p => ({ ...p, content_bn: v }))} type="textarea" rows={4} />
             <div><Label>Date</Label><Input type="date" value={form.date} onChange={e => setForm(p => ({ ...p, date: e.target.value }))} /></div>
             <div><Label>Attachment URL</Label><Input value={form.attachment_url} onChange={e => setForm(p => ({ ...p, attachment_url: e.target.value }))} placeholder="https://..." /></div>
             <div className="flex items-center gap-2"><Switch checked={form.is_active} onCheckedChange={v => setForm(p => ({ ...p, is_active: v }))} /><Label>Active</Label></div>

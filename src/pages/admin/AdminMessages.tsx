@@ -13,8 +13,13 @@ import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ImageUpload } from "@/components/ui/image-upload";
+import { BilingualInput } from "@/components/BilingualInput";
 
-const empty = { author_name: "", role: "", pronouns: "", title: "", content: "", image_url: "", is_published: true, sort_order: 0 };
+const empty = {
+  author_name: "", author_name_bn: "", role: "", role_bn: "", pronouns: "",
+  title: "", title_bn: "", content: "", content_bn: "",
+  image_url: "", is_published: true, sort_order: 0,
+};
 
 export default function AdminMessages() {
   const { toast } = useToast();
@@ -31,8 +36,8 @@ export default function AdminMessages() {
   const save = useMutation({
     mutationFn: async () => {
       const payload = { ...form, updated_at: new Date().toISOString() };
-      if (editing) { const { error } = await supabase.from("admin_messages").update(payload).eq("id", editing.id); if (error) throw error; }
-      else { const { error } = await supabase.from("admin_messages").insert(payload); if (error) throw error; }
+      if (editing) { const { error } = await supabase.from("admin_messages").update(payload as any).eq("id", editing.id); if (error) throw error; }
+      else { const { error } = await supabase.from("admin_messages").insert(payload as any); if (error) throw error; }
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin_messages"] }); setOpen(false); toast({ title: "Saved" }); },
     onError: (e: any) => toast({ title: "Error", description: e.message, variant: "destructive" }),
@@ -44,7 +49,18 @@ export default function AdminMessages() {
   });
 
   const openNew = () => { setEditing(null); setForm(empty); setOpen(true); };
-  const openEdit = (item: any) => { setEditing(item); setForm({ author_name: item.author_name, role: item.role || "", pronouns: item.pronouns || "", title: item.title, content: item.content || "", image_url: item.image_url || "", is_published: item.is_published, sort_order: item.sort_order }); setOpen(true); };
+  const openEdit = (item: any) => {
+    setEditing(item);
+    setForm({
+      author_name: item.author_name, author_name_bn: item.author_name_bn || "",
+      role: item.role || "", role_bn: item.role_bn || "",
+      pronouns: item.pronouns || "",
+      title: item.title, title_bn: item.title_bn || "",
+      content: item.content || "", content_bn: item.content_bn || "",
+      image_url: item.image_url || "", is_published: item.is_published, sort_order: item.sort_order,
+    });
+    setOpen(true);
+  };
 
   if (isLoading) return <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
 
@@ -79,16 +95,14 @@ export default function AdminMessages() {
       </CardContent></Card>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>{editing ? "Edit" : "Add"} Message</DialogTitle></DialogHeader>
           <form onSubmit={e => { e.preventDefault(); save.mutate(); }} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div><Label>Author Name</Label><Input value={form.author_name} onChange={e => setForm(p => ({ ...p, author_name: e.target.value }))} required /></div>
-              <div><Label>Role</Label><Input value={form.role} onChange={e => setForm(p => ({ ...p, role: e.target.value }))} placeholder="Principal" /></div>
-            </div>
+            <BilingualInput label="Author Name" value={form.author_name} valueBn={form.author_name_bn} onChange={v => setForm(p => ({ ...p, author_name: v }))} onChangeBn={v => setForm(p => ({ ...p, author_name_bn: v }))} required />
+            <BilingualInput label="Role" value={form.role} valueBn={form.role_bn} onChange={v => setForm(p => ({ ...p, role: v }))} onChangeBn={v => setForm(p => ({ ...p, role_bn: v }))} placeholder="Principal" />
             <div><Label>Pronouns</Label><Input value={form.pronouns} onChange={e => setForm(p => ({ ...p, pronouns: e.target.value }))} placeholder="He/Him" /></div>
-            <div><Label>Title</Label><Input value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))} required /></div>
-            <div><Label>Content</Label><Textarea value={form.content} onChange={e => setForm(p => ({ ...p, content: e.target.value }))} rows={4} /></div>
+            <BilingualInput label="Title" value={form.title} valueBn={form.title_bn} onChange={v => setForm(p => ({ ...p, title: v }))} onChangeBn={v => setForm(p => ({ ...p, title_bn: v }))} required />
+            <BilingualInput label="Content" value={form.content} valueBn={form.content_bn} onChange={v => setForm(p => ({ ...p, content: v }))} onChangeBn={v => setForm(p => ({ ...p, content_bn: v }))} type="textarea" rows={4} />
             <div><Label>Author Photo</Label><ImageUpload bucket="admin-messages" value={form.image_url} onChange={url => setForm(p => ({ ...p, image_url: url }))} /></div>
             <div><Label>Sort Order</Label><Input type="number" value={form.sort_order} onChange={e => setForm(p => ({ ...p, sort_order: parseInt(e.target.value) || 0 }))} /></div>
             <div className="flex items-center gap-2"><Switch checked={form.is_published} onCheckedChange={v => setForm(p => ({ ...p, is_published: v }))} /><Label>Published</Label></div>
