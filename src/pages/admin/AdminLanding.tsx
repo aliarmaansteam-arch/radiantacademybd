@@ -11,9 +11,9 @@ import { Plus, Pencil, Trash2, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { ImageUpload } from "@/components/ui/image-upload";
+import { MultiImageUpload } from "@/components/ui/multi-image-upload";
 
-const empty = { title: "", content: "", image_url: "", button_text: "", button_path: "", is_featured: false, sort_order: 0 };
+const empty = { title: "", content: "", images: [] as string[], button_text: "", button_path: "", is_featured: false, sort_order: 0 };
 
 export default function AdminLanding() {
   const { toast } = useToast();
@@ -29,7 +29,17 @@ export default function AdminLanding() {
 
   const save = useMutation({
     mutationFn: async () => {
-      const payload = { ...form, updated_at: new Date().toISOString() };
+      // Store images array as JSON string in image_url field
+      const payload = {
+        title: form.title,
+        content: form.content,
+        image_url: JSON.stringify(form.images),
+        button_text: form.button_text,
+        button_path: form.button_path,
+        is_featured: form.is_featured,
+        sort_order: form.sort_order,
+        updated_at: new Date().toISOString(),
+      };
       if (editing) {
         const { error } = await supabase.from("landing_sections").update(payload).eq("id", editing.id);
         if (error) throw error;
@@ -48,8 +58,32 @@ export default function AdminLanding() {
     onError: (e: any) => toast({ title: "Error", description: e.message, variant: "destructive" }),
   });
 
+  const parseImages = (imageUrl: string | null): string[] => {
+    if (!imageUrl) return [];
+    try {
+      const parsed = JSON.parse(imageUrl);
+      if (Array.isArray(parsed)) return parsed;
+    } catch {
+      // Legacy single URL
+      if (imageUrl.startsWith("http")) return [imageUrl];
+    }
+    return [];
+  };
+
   const openNew = () => { setEditing(null); setForm(empty); setOpen(true); };
-  const openEdit = (item: any) => { setEditing(item); setForm({ title: item.title, content: item.content || "", image_url: item.image_url || "", button_text: item.button_text || "", button_path: item.button_path || "", is_featured: item.is_featured, sort_order: item.sort_order }); setOpen(true); };
+  const openEdit = (item: any) => {
+    setEditing(item);
+    setForm({
+      title: item.title,
+      content: item.content || "",
+      images: parseImages(item.image_url),
+      button_text: item.button_text || "",
+      button_path: item.button_path || "",
+      is_featured: item.is_featured,
+      sort_order: item.sort_order,
+    });
+    setOpen(true);
+  };
 
   if (isLoading) return <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
 
@@ -62,13 +96,13 @@ export default function AdminLanding() {
       <Card><CardContent className="p-0">
         {(items || []).length === 0 ? <p className="text-center text-muted-foreground py-12">No sections yet.</p> : (
           <Table>
-            <TableHeader><TableRow><TableHead>Title</TableHead><TableHead>Featured</TableHead><TableHead>Button</TableHead><TableHead>Order</TableHead><TableHead className="w-24">Actions</TableHead></TableRow></TableHeader>
+            <TableHeader><TableRow><TableHead>Title</TableHead><TableHead>Images</TableHead><TableHead>Featured</TableHead><TableHead>Order</TableHead><TableHead className="w-24">Actions</TableHead></TableRow></TableHeader>
             <TableBody>
               {(items || []).map((item: any) => (
                 <TableRow key={item.id}>
                   <TableCell className="font-medium">{item.title}</TableCell>
+                  <TableCell>{parseImages(item.image_url).length} image(s)</TableCell>
                   <TableCell>{item.is_featured ? "⭐ Yes" : "No"}</TableCell>
-                  <TableCell>{item.button_text || "—"}</TableCell>
                   <TableCell>{item.sort_order}</TableCell>
                   <TableCell><div className="flex gap-1"><Button variant="ghost" size="icon" onClick={() => openEdit(item)}><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="icon" onClick={() => del.mutate(item.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button></div></TableCell>
                 </TableRow>
@@ -84,7 +118,7 @@ export default function AdminLanding() {
           <form onSubmit={e => { e.preventDefault(); save.mutate(); }} className="space-y-4">
             <div><Label>Title</Label><Input value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))} required /></div>
             <div><Label>Content</Label><Textarea value={form.content} onChange={e => setForm(p => ({ ...p, content: e.target.value }))} rows={3} /></div>
-            <div><Label>Image</Label><ImageUpload bucket="course-images" folder="landing" value={form.image_url} onChange={url => setForm(p => ({ ...p, image_url: url }))} /></div>
+            <div><Label>Images (Carousel)</Label><MultiImageUpload bucket="course-images" folder="landing" value={form.images} onChange={urls => setForm(p => ({ ...p, images: urls }))} max={10} /></div>
             <div className="grid grid-cols-2 gap-4">
               <div><Label>Button Text</Label><Input value={form.button_text} onChange={e => setForm(p => ({ ...p, button_text: e.target.value }))} /></div>
               <div><Label>Button Path</Label><Input value={form.button_path} onChange={e => setForm(p => ({ ...p, button_path: e.target.value }))} placeholder="/register" /></div>
