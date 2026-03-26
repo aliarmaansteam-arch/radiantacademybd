@@ -149,9 +149,13 @@
   .font-bangla h1, .font-bangla h2, .font-bangla h3, .font-bangla h4 {
     font-size: inherit;
   }
-  p.font-bangla, span.font-bangla, a.font-bangla, li.font-bangla, div.font-bangla,
-  .font-bangla p, .font-bangla span, .font-bangla a {
-    font-size: 1.15em !important;
+  /* Prevent overflow from font size scaling */
+  body {
+    overflow-x: hidden;
+  }
+  /* Stable containers: prevent font-switch reflow */
+  .container {
+    max-width: 100%;
   }
 }
 
