@@ -227,6 +227,12 @@ function TeamMessagesSection({ messages, siteSettings }: { messages: any[]; site
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const { language, t } = useLanguage();
   const bn = language === "bn";
+  const sizeMap: Record<string, string> = {
+    sm: "0.875rem", base: "1rem", lg: "1.125rem", xl: "1.25rem",
+    "2xl": "1.5rem", "3xl": "1.875rem", "4xl": "2.25rem",
+    "5xl": "3rem", "6xl": "3.75rem", "7xl": "4.5rem",
+  };
+  const h2FontSize = sizeMap[siteSettings?.h2_size || "3xl"] || "1.875rem";
   if (messages.length === 0) return null;
 
   const LINE_LIMIT = 5;
