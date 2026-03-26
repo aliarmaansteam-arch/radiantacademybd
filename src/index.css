@@ -6,6 +6,7 @@
   font-weight: normal;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0980-U+09FF, U+200C-U+200D, U+20B3, U+09F0-U+09FA;
 }
 
 @font-face {
@@ -14,6 +15,7 @@
   font-weight: normal;
   font-style: italic;
   font-display: swap;
+  unicode-range: U+0980-U+09FF, U+200C-U+200D, U+20B3, U+09F0-U+09FA;
 }
 
 @tailwind base;
@@ -138,7 +140,7 @@
     font-family: "Mehdi Ekushey", "Playfair Display", Georgia, serif !important;
     line-height: 1.7 !important;
   }
-  /* Global Bangla mode: apply font to everything */
+  /* Global Bangla mode: Bangla chars use Ekushey (via unicode-range), English stays serif */
   .lang-bn,
   .lang-bn *,
   .lang-bn button,
@@ -147,6 +149,7 @@
   .lang-bn select,
   .lang-bn a {
     font-family: "Mehdi Ekushey", "Playfair Display", Georgia, serif !important;
+    line-height: 1.6;
   }
   h1.font-bangla, h2.font-bangla, h3.font-bangla, h4.font-bangla,
   .font-bangla h1, .font-bangla h2, .font-bangla h3, .font-bangla h4 {
