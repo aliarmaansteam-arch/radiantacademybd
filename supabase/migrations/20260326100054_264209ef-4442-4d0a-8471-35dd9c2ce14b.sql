@@ -1,0 +1,1 @@
+ALTER TABLE public.nav_links ADD COLUMN IF NOT EXISTS parent_id UUID REFERENCES public.nav_links(id) ON DELETE SET NULL DEFAULT NULL;

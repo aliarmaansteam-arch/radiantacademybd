@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Menu, X, GraduationCap, LayoutDashboard, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,12 +8,14 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { DesktopCategoryNav, MobileCategoryNav } from "@/components/CategoryMenu";
 
 const sizeMap: Record<string, string> = {
   sm: "0.875rem", base: "1rem", lg: "1.125rem", xl: "1.25rem",
   "2xl": "1.5rem", "3xl": "1.875rem", "4xl": "2.25rem",
   "5xl": "3rem", "6xl": "3.75rem", "7xl": "4.5rem",
 };
+
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
@@ -57,26 +59,17 @@ export function Header() {
           ) : (
             <GraduationCap className="h-10 w-10 text-primary" />
           )}
-           <span style={{ fontSize: sizeMap[(siteSettings as any)?.site_name_size || "xl"] || "1.25rem" }} className={`font-display font-bold text-foreground ${language === "bn" ? "font-bangla" : ""}`}>
-             {t(siteSettings?.site_name, siteSettings?.site_name_bn) || "Academy"}
-           </span>
+          <span style={{ fontSize: sizeMap[(siteSettings as any)?.site_name_size || "xl"] || "1.25rem" }} className={`font-display font-bold text-foreground ${language === "bn" ? "font-bangla" : ""}`}>
+            {t(siteSettings?.site_name, siteSettings?.site_name_bn) || "Academy"}
+          </span>
         </Link>
 
-         <nav className="hidden md:flex items-center gap-1">
-           {visibleLinks.map((link: any) => (
-             <Link
-               key={link.id}
-               to={link.path}
-               className={`nav-pill ${location.pathname === link.path ? "nav-pill-active" : ""} ${language === "bn" ? "font-bangla" : ""}`}
-             >
-               {t(link.label, link.label_bn)}
-             </Link>
-           ))}
-         </nav>
+        {/* Desktop nav with category dropdowns */}
+        <DesktopCategoryNav links={visibleLinks} />
 
-         <div className="hidden md:flex items-center gap-2">
-           {banglaEnabled && <LanguageToggle />}
-           <ThemeToggle />
+        <div className="hidden md:flex items-center gap-2">
+          {banglaEnabled && <LanguageToggle />}
+          <ThemeToggle />
           {user ? (
             <>
               <Button variant="outline" size="sm" asChild>
@@ -102,9 +95,9 @@ export function Header() {
           )}
         </div>
 
-         <div className="flex md:hidden items-center gap-2">
-           {banglaEnabled && <LanguageToggle />}
-           <ThemeToggle />
+        <div className="flex md:hidden items-center gap-2">
+          {banglaEnabled && <LanguageToggle />}
+          <ThemeToggle />
           <Button variant="ghost" size="icon" onClick={() => setMobileOpen(!mobileOpen)}>
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </Button>
@@ -113,18 +106,9 @@ export function Header() {
 
       {mobileOpen && (
         <div className="md:hidden animate-slide-down border-t border-border bg-background px-4 pb-4">
-          <nav className="flex flex-col gap-1 pt-2">
-            {visibleLinks.map((link: any) => (
-              <Link
-                key={link.id}
-                to={link.path}
-                className={`nav-pill ${location.pathname === link.path ? "nav-pill-active" : ""} ${language === "bn" ? "font-bangla" : ""}`}
-                onClick={() => setMobileOpen(false)}
-              >
-                {t(link.label, link.label_bn)}
-              </Link>
-            ))}
-          </nav>
+          {/* Mobile nav with tap-to-toggle subcategories */}
+          <MobileCategoryNav links={visibleLinks} onNavigate={() => setMobileOpen(false)} />
+
           <div className="flex gap-2 mt-3">
             {user ? (
               <>
