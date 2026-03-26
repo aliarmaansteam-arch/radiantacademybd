@@ -51,7 +51,7 @@ export function Header() {
           ) : (
             <GraduationCap className="h-10 w-10 text-primary" />
           )}
-           <span className={`font-display text-xl font-bold text-foreground ${language === "bn" ? "font-bangla" : ""}`}>
+           <span className={`font-display font-bold text-foreground ${language === "bn" ? "font-bangla text-lg sm:text-xl" : "text-lg sm:text-xl"}`}>
              {t(siteSettings?.site_name, siteSettings?.site_name_bn) || "Academy"}
            </span>
         </Link>
