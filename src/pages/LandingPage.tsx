@@ -82,6 +82,7 @@ export default function LandingPage() {
   const h1FontSize = sizeMap[(siteSettings as any)?.h1_size || "4xl"] || "2.25rem";
   const h2FontSize = sizeMap[(siteSettings as any)?.h2_size || "3xl"] || "1.875rem";
   const h3FontSize = sizeMap[(siteSettings as any)?.h3_size || "lg"] || "1.125rem";
+  const subtitleFontSize = sizeMap[(siteSettings as any)?.subtitle_size || "lg"] || "1.125rem";
   const categoryNames = ["All", ...(categories?.map((c: any) => t(c.name, c.name_bn)) || [])];
 
   const filteredCourses = (courses || []).filter((c: any) => {

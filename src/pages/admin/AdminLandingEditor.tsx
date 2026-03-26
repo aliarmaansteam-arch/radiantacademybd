@@ -3,13 +3,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Plus, Pencil, Trash2, Loader2, Eye, Settings, Layout, Type, Image as ImageIcon } from "lucide-react";
+import { Plus, Pencil, Trash2, Loader2, Type, Image as ImageIcon } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,7 +15,7 @@ import { MultiImageUpload } from "@/components/ui/multi-image-upload";
 import { BilingualInput } from "@/components/BilingualInput";
 import { ImageUpload } from "@/components/ui/image-upload";
 
-/* ── Size options for heading selectors ── */
+/* ── Size options ── */
 const SIZE_OPTIONS = [
   { value: "sm", label: "XS" },
   { value: "base", label: "S" },
@@ -45,7 +43,7 @@ function SizeSelector({ label, value, onChange }: { label: string; value: string
   );
 }
 
-/* ── Landing Sections (Hero / Content blocks) ── */
+/* ── Landing Sections ── */
 const emptySection = {
   title: "", title_bn: "", content: "", content_bn: "",
   images: [] as string[],
@@ -63,12 +61,10 @@ export default function AdminLandingEditor() {
   const { toast } = useToast();
   const qc = useQueryClient();
 
-  /* ── Section dialog state ── */
   const [secOpen, setSecOpen] = useState(false);
   const [secEditing, setSecEditing] = useState<any>(null);
   const [secForm, setSecForm] = useState(emptySection);
 
-  /* ── Site settings for hero text ── */
   const { data: siteSettings, isLoading: settingsLoading } = useQuery({
     queryKey: ["site_settings"],
     queryFn: async () => {
@@ -79,7 +75,6 @@ export default function AdminLandingEditor() {
 
   const [heroForm, setHeroForm] = useState<any>(null);
 
-  // Initialize heroForm when siteSettings loads
   if (siteSettings && !heroForm) {
     setHeroForm({
       welcome_title: siteSettings.welcome_title || "",
@@ -95,9 +90,11 @@ export default function AdminLandingEditor() {
       courses_subtitle_bn: (siteSettings as any).courses_subtitle_bn || "",
       team_heading: (siteSettings as any).team_heading || "Messages from Our Team",
       team_heading_bn: (siteSettings as any).team_heading_bn || "আমাদের টিমের বার্তা",
-      h1_size: (siteSettings as any).h1_size || "2xl sm:4xl md:6xl",
-      h2_size: (siteSettings as any).h2_size || "3xl md:4xl",
+      h1_size: (siteSettings as any).h1_size || "4xl",
+      h2_size: (siteSettings as any).h2_size || "3xl",
       h3_size: (siteSettings as any).h3_size || "lg",
+      site_name_size: (siteSettings as any).site_name_size || "2xl",
+      subtitle_size: (siteSettings as any).subtitle_size || "lg",
     });
   }
 
@@ -121,11 +118,13 @@ export default function AdminLandingEditor() {
         h1_size: heroForm.h1_size,
         h2_size: heroForm.h2_size,
         h3_size: heroForm.h3_size,
+        site_name_size: heroForm.site_name_size,
+        subtitle_size: heroForm.subtitle_size,
         updated_at: new Date().toISOString(),
       } as any).eq("id", siteSettings.id);
       if (error) throw error;
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["site_settings"] }); toast({ title: "Hero settings saved" }); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["site_settings"] }); toast({ title: "Settings saved" }); },
     onError: (e: any) => toast({ title: "Error", description: e.message, variant: "destructive" }),
   });
 
@@ -188,169 +187,161 @@ export default function AdminLandingEditor() {
         <p className="text-sm text-muted-foreground">Design and manage all aspects of your landing page</p>
       </div>
 
-      <Tabs defaultValue="hero" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 lg:grid-cols-3">
-          <TabsTrigger value="hero" className="flex items-center gap-2"><Settings className="h-4 w-4" />Hero & Branding</TabsTrigger>
-          <TabsTrigger value="sections" className="flex items-center gap-2"><Layout className="h-4 w-4" />Content Sections</TabsTrigger>
-          <TabsTrigger value="preview" className="flex items-center gap-2"><Eye className="h-4 w-4" />Preview Tips</TabsTrigger>
-        </TabsList>
+      {/* ═══════ Site Branding ═══════ */}
+      <Card>
+        <CardHeader><CardTitle className="flex items-center gap-2"><Type className="h-5 w-5" />Site Branding</CardTitle></CardHeader>
+        <CardContent className="space-y-4">
+          {heroForm && (
+            <>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="font-semibold">Site Name</Label>
+                  <SizeSelector label="Size" value={heroForm.site_name_size} onChange={v => setHeroForm((p: any) => ({ ...p, site_name_size: v }))} />
+                </div>
+                <BilingualInput label="" value={heroForm.site_name} valueBn={heroForm.site_name_bn}
+                  onChange={v => setHeroForm((p: any) => ({ ...p, site_name: v }))}
+                  onChangeBn={v => setHeroForm((p: any) => ({ ...p, site_name_bn: v }))} />
+              </div>
+              <div>
+                <Label>Logo</Label>
+                <ImageUpload bucket="course-images" folder="branding" value={heroForm.logo_url}
+                  onChange={url => setHeroForm((p: any) => ({ ...p, logo_url: url }))} />
+              </div>
+              <div className="pt-2">
+                <Button onClick={() => saveHero.mutate()} disabled={saveHero.isPending}>
+                  {saveHero.isPending ? "Saving..." : "Save Branding"}
+                </Button>
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
 
-        {/* ═══════ TAB: Hero & Branding ═══════ */}
-        <TabsContent value="hero" className="space-y-6 mt-4">
-          <Card>
-            <CardHeader><CardTitle className="flex items-center gap-2"><Type className="h-5 w-5" />Site Branding</CardTitle></CardHeader>
-            <CardContent className="space-y-4">
-              {heroForm && (
-                <>
-                  <BilingualInput label="Site Name" value={heroForm.site_name} valueBn={heroForm.site_name_bn}
-                    onChange={v => setHeroForm((p: any) => ({ ...p, site_name: v }))}
-                    onChangeBn={v => setHeroForm((p: any) => ({ ...p, site_name_bn: v }))} />
-                  <div>
-                    <Label>Logo</Label>
-                    <ImageUpload bucket="course-images" folder="branding" value={heroForm.logo_url}
-                      onChange={url => setHeroForm((p: any) => ({ ...p, logo_url: url }))} />
-                  </div>
-                  <div className="pt-2">
-                    <Button onClick={() => saveHero.mutate()} disabled={saveHero.isPending}>
-                      {saveHero.isPending ? "Saving..." : "Save Branding"}
-                    </Button>
-                  </div>
-                </>
-              )}
-            </CardContent>
-          </Card>
+      {/* ═══════ Hero Text ═══════ */}
+      <Card>
+        <CardHeader><CardTitle className="flex items-center gap-2"><Type className="h-5 w-5" />Hero Text (H1 & Subtitle)</CardTitle></CardHeader>
+        <CardContent className="space-y-4">
+          {heroForm && (
+            <>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="font-semibold">Welcome Title (H1)</Label>
+                  <SizeSelector label="Size" value={heroForm.h1_size} onChange={v => setHeroForm((p: any) => ({ ...p, h1_size: v }))} />
+                </div>
+                <BilingualInput label="" value={heroForm.welcome_title} valueBn={heroForm.welcome_title_bn}
+                  onChange={v => setHeroForm((p: any) => ({ ...p, welcome_title: v }))}
+                  onChangeBn={v => setHeroForm((p: any) => ({ ...p, welcome_title_bn: v }))}
+                  placeholder="Main heading displayed on hero" />
+              </div>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="font-semibold">Welcome Subtitle</Label>
+                  <SizeSelector label="Size" value={heroForm.subtitle_size} onChange={v => setHeroForm((p: any) => ({ ...p, subtitle_size: v }))} />
+                </div>
+                <BilingualInput label="" value={heroForm.welcome_subtitle} valueBn={heroForm.welcome_subtitle_bn}
+                  onChange={v => setHeroForm((p: any) => ({ ...p, welcome_subtitle: v }))}
+                  onChangeBn={v => setHeroForm((p: any) => ({ ...p, welcome_subtitle_bn: v }))}
+                  type="textarea" placeholder="Subtext below the heading" />
+              </div>
+              <div className="pt-2">
+                <Button onClick={() => saveHero.mutate()} disabled={saveHero.isPending}>
+                  {saveHero.isPending ? "Saving..." : "Save Hero Settings"}
+                </Button>
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
 
-          <Card>
-            <CardHeader><CardTitle className="flex items-center gap-2"><Type className="h-5 w-5" />Hero Text (H1 & Subtitle)</CardTitle></CardHeader>
-            <CardContent className="space-y-4">
-              {heroForm && (
-                <>
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <Label className="font-semibold">Welcome Title (H1)</Label>
-                      <SizeSelector label="Size" value={heroForm.h1_size} onChange={v => setHeroForm((p: any) => ({ ...p, h1_size: v }))} />
-                    </div>
-                    <BilingualInput label="" value={heroForm.welcome_title} valueBn={heroForm.welcome_title_bn}
-                      onChange={v => setHeroForm((p: any) => ({ ...p, welcome_title: v }))}
-                      onChangeBn={v => setHeroForm((p: any) => ({ ...p, welcome_title_bn: v }))}
-                      placeholder="Main heading displayed on hero" />
-                  </div>
-                  <BilingualInput label="Welcome Subtitle" value={heroForm.welcome_subtitle} valueBn={heroForm.welcome_subtitle_bn}
-                    onChange={v => setHeroForm((p: any) => ({ ...p, welcome_subtitle: v }))}
-                    onChangeBn={v => setHeroForm((p: any) => ({ ...p, welcome_subtitle_bn: v }))}
-                    type="textarea" placeholder="Subtext below the heading" />
-                  <div className="pt-2">
-                    <Button onClick={() => saveHero.mutate()} disabled={saveHero.isPending}>
-                      {saveHero.isPending ? "Saving..." : "Save Hero Settings"}
-                    </Button>
-                  </div>
-                </>
-              )}
-            </CardContent>
-          </Card>
+      {/* ═══════ Section Headings (H2) ═══════ */}
+      <Card>
+        <CardHeader><CardTitle className="flex items-center gap-2"><Type className="h-5 w-5" />Section Headings (H2)</CardTitle></CardHeader>
+        <CardContent className="space-y-4">
+          {heroForm && (
+            <>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="font-semibold">Courses Section Heading</Label>
+                  <SizeSelector label="Size" value={heroForm.h2_size} onChange={v => setHeroForm((p: any) => ({ ...p, h2_size: v }))} />
+                </div>
+                <BilingualInput label="" value={heroForm.courses_heading} valueBn={heroForm.courses_heading_bn}
+                  onChange={v => setHeroForm((p: any) => ({ ...p, courses_heading: v }))}
+                  onChangeBn={v => setHeroForm((p: any) => ({ ...p, courses_heading_bn: v }))}
+                  placeholder="Our Courses" />
+              </div>
+              <BilingualInput label="Courses Section Subtitle" value={heroForm.courses_subtitle} valueBn={heroForm.courses_subtitle_bn}
+                onChange={v => setHeroForm((p: any) => ({ ...p, courses_subtitle: v }))}
+                onChangeBn={v => setHeroForm((p: any) => ({ ...p, courses_subtitle_bn: v }))}
+                type="textarea" placeholder="Description below the courses heading" />
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="font-semibold">Team Messages Heading</Label>
+                </div>
+                <BilingualInput label="" value={heroForm.team_heading} valueBn={heroForm.team_heading_bn}
+                  onChange={v => setHeroForm((p: any) => ({ ...p, team_heading: v }))}
+                  onChangeBn={v => setHeroForm((p: any) => ({ ...p, team_heading_bn: v }))}
+                  placeholder="Messages from Our Team" />
+              </div>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="font-semibold">Card Title Size (H3)</Label>
+                  <SizeSelector label="Size" value={heroForm.h3_size} onChange={v => setHeroForm((p: any) => ({ ...p, h3_size: v }))} />
+                </div>
+                <p className="text-xs text-muted-foreground">Controls the size of course names, team member names, etc.</p>
+              </div>
+              <div className="pt-2">
+                <Button onClick={() => saveHero.mutate()} disabled={saveHero.isPending}>
+                  {saveHero.isPending ? "Saving..." : "Save Section Settings"}
+                </Button>
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
 
-          <Card>
-            <CardHeader><CardTitle className="flex items-center gap-2"><Type className="h-5 w-5" />Section Headings (H2)</CardTitle></CardHeader>
-            <CardContent className="space-y-4">
-              {heroForm && (
-                <>
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <Label className="font-semibold">Courses Section Heading</Label>
-                      <SizeSelector label="Size" value={heroForm.h2_size} onChange={v => setHeroForm((p: any) => ({ ...p, h2_size: v }))} />
-                    </div>
-                    <BilingualInput label="" value={heroForm.courses_heading} valueBn={heroForm.courses_heading_bn}
-                      onChange={v => setHeroForm((p: any) => ({ ...p, courses_heading: v }))}
-                      onChangeBn={v => setHeroForm((p: any) => ({ ...p, courses_heading_bn: v }))}
-                      placeholder="Our Courses" />
-                  </div>
-                  <BilingualInput label="Courses Section Subtitle" value={heroForm.courses_subtitle} valueBn={heroForm.courses_subtitle_bn}
-                    onChange={v => setHeroForm((p: any) => ({ ...p, courses_subtitle: v }))}
-                    onChangeBn={v => setHeroForm((p: any) => ({ ...p, courses_subtitle_bn: v }))}
-                    type="textarea" placeholder="Description below the courses heading" />
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <Label className="font-semibold">Team Messages Heading</Label>
-                    </div>
-                    <BilingualInput label="" value={heroForm.team_heading} valueBn={heroForm.team_heading_bn}
-                      onChange={v => setHeroForm((p: any) => ({ ...p, team_heading: v }))}
-                      onChangeBn={v => setHeroForm((p: any) => ({ ...p, team_heading_bn: v }))}
-                      placeholder="Messages from Our Team" />
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <Label className="font-semibold">Card Title Size (H3)</Label>
-                      <SizeSelector label="Size" value={heroForm.h3_size} onChange={v => setHeroForm((p: any) => ({ ...p, h3_size: v }))} />
-                    </div>
-                    <p className="text-xs text-muted-foreground">Controls the size of course names, team member names, etc.</p>
-                  </div>
-                  <div className="pt-2">
-                    <Button onClick={() => saveHero.mutate()} disabled={saveHero.isPending}>
-                      {saveHero.isPending ? "Saving..." : "Save Section Settings"}
-                    </Button>
-                  </div>
-                </>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* ═══════ TAB: Content Sections ═══════ */}
-        <TabsContent value="sections" className="space-y-4 mt-4">
+      {/* ═══════ Content Sections ═══════ */}
+      <Card>
+        <CardHeader>
           <div className="flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">Each section can have its own carousel images, title, content, and CTA button.</p>
+            <CardTitle className="flex items-center gap-2"><ImageIcon className="h-5 w-5" />Content Sections</CardTitle>
             <Button onClick={openNewSec}><Plus className="h-4 w-4 mr-2" />Add Section</Button>
           </div>
-
-          <Card><CardContent className="p-0">
-            {(sections || []).length === 0 ? (
-              <p className="text-center text-muted-foreground py-12">No sections yet. Add one to get started.</p>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Title</TableHead>
-                    <TableHead>Images</TableHead>
-                    <TableHead>Featured (Hero)</TableHead>
-                    <TableHead>Order</TableHead>
-                    <TableHead className="w-24">Actions</TableHead>
+          <p className="text-sm text-muted-foreground">Each section can have its own carousel images, title, content, and CTA button.</p>
+        </CardHeader>
+        <CardContent className="p-0">
+          {(sections || []).length === 0 ? (
+            <p className="text-center text-muted-foreground py-12">No sections yet. Add one to get started.</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Title</TableHead>
+                  <TableHead>Images</TableHead>
+                  <TableHead>Featured (Hero)</TableHead>
+                  <TableHead>Order</TableHead>
+                  <TableHead className="w-24">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {(sections || []).map((item: any) => (
+                  <TableRow key={item.id}>
+                    <TableCell className="font-medium">{item.title || "(No title)"}</TableCell>
+                    <TableCell>{parseImages(item.image_url).length} image(s)</TableCell>
+                    <TableCell>{item.is_featured ? "⭐ Hero" : "—"}</TableCell>
+                    <TableCell>{item.sort_order}</TableCell>
+                    <TableCell>
+                      <div className="flex gap-1">
+                        <Button variant="ghost" size="icon" onClick={() => openEditSec(item)}><Pencil className="h-4 w-4" /></Button>
+                        <Button variant="ghost" size="icon" onClick={() => delSec.mutate(item.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                      </div>
+                    </TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {(sections || []).map((item: any) => (
-                    <TableRow key={item.id}>
-                      <TableCell className="font-medium">{item.title || "(No title)"}</TableCell>
-                      <TableCell>{parseImages(item.image_url).length} image(s)</TableCell>
-                      <TableCell>{item.is_featured ? "⭐ Hero" : "—"}</TableCell>
-                      <TableCell>{item.sort_order}</TableCell>
-                      <TableCell>
-                        <div className="flex gap-1">
-                          <Button variant="ghost" size="icon" onClick={() => openEditSec(item)}><Pencil className="h-4 w-4" /></Button>
-                          <Button variant="ghost" size="icon" onClick={() => delSec.mutate(item.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </CardContent></Card>
-        </TabsContent>
-
-        {/* ═══════ TAB: Preview Tips ═══════ */}
-        <TabsContent value="preview" className="mt-4">
-          <Card>
-            <CardHeader><CardTitle>How the Landing Page Works</CardTitle></CardHeader>
-            <CardContent className="text-sm text-muted-foreground space-y-3">
-              <p>✅ <strong>Hero Section:</strong> The section marked as "Featured (Hero)" provides the carousel images and overlay text. If no title/content is set, the hero defaults to the Welcome Title from Hero & Branding settings above.</p>
-              <p>✅ <strong>Carousel:</strong> Add multiple images to any section. The hero section's images display as a full-width auto-swiping carousel.</p>
-              <p>✅ <strong>CTA Button:</strong> Each section can have a call-to-action button with custom text and link path.</p>
-              <p>✅ <strong>Sort Order:</strong> Sections render in ascending sort order. The hero section always appears at the top regardless of order.</p>
-              <p>✅ <strong>Bilingual:</strong> All text fields support English and Bangla. The language toggle in the navbar switches between them.</p>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
 
       {/* ── Section Add/Edit Dialog ── */}
       <Dialog open={secOpen} onOpenChange={setSecOpen}>
