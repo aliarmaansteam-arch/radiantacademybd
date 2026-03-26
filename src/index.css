@@ -184,6 +184,8 @@
 }
 
 @layer utilities {
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   .animate-fade-in {
     animation: fadeIn 0.5s ease-out forwards;
   }

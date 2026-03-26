@@ -252,7 +252,7 @@ function TeamMessagesSection({ messages }: { messages: any[] }) {
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
               >
-                <Card className="card-hover text-center p-8">
+                <Card className="card-hover text-center p-5 sm:p-8">
                   <div className="mb-4 flex justify-center">
                     <Avatar className="w-24 h-24 border-4 border-primary/20">
                       {msg.image_url ? <AvatarImage src={msg.image_url} alt={t(msg.author_name, msg.author_name_bn)} /> : null}
