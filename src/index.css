@@ -1,16 +1,16 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700;800&display=swap');
 
 @font-face {
-  font-family: 'Chhatrish July';
-  src: url('/fonts/Li_Chhatrish_July_Unicode.ttf') format('truetype');
+  font-family: 'Mehdi Ekushey';
+  src: url('/fonts/Li_Mehdi_Ekushey_Unicode.ttf') format('truetype');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Chhatrish July';
-  src: url('/fonts/Li_Chhatrish_July_Unicode_Italic.ttf') format('truetype');
+  font-family: 'Mehdi Ekushey';
+  src: url('/fonts/Li_Mehdi_Ekushey_Unicode_Italic.ttf') format('truetype');
   font-weight: normal;
   font-style: italic;
   font-display: swap;
