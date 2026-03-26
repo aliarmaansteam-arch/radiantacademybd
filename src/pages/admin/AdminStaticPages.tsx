@@ -307,9 +307,11 @@ export default function AdminStaticPages() {
           <form onSubmit={e => { e.preventDefault(); save.mutate(); }} className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div><Label>Title</Label><Input value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))} required /></div>
-              <div><Label>Slug / URL</Label><Input value={form.slug} onChange={e => setForm(p => ({ ...p, slug: e.target.value }))} required placeholder="my-page" />
-                <p className="text-xs text-muted-foreground mt-1">Page URL: /pages/{form.slug || "..."}</p>
-              </div>
+              <div><Label>Title (বাংলা)</Label><Input value={(form as any).title_bn || ""} onChange={e => setForm(p => ({ ...p, title_bn: e.target.value } as any))} className="font-bangla" placeholder="শিরোনাম" /></div>
+            </div>
+            <div>
+              <Label>Slug / URL</Label><Input value={form.slug} onChange={e => setForm(p => ({ ...p, slug: e.target.value }))} required placeholder="my-page" />
+              <p className="text-xs text-muted-foreground mt-1">Page URL: /pages/{form.slug || "..."}</p>
             </div>
 
             {/* Content Blocks */}
