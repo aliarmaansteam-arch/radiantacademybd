@@ -23,6 +23,14 @@ function parseImages(imageUrl: string | null): string[] {
   return [];
 }
 
+function sizeToClasses(size: string): string {
+  return size.split(" ").map(part => {
+    const colonIdx = part.lastIndexOf(":");
+    if (colonIdx > -1) return part.slice(0, colonIdx + 1) + "text-" + part.slice(colonIdx + 1);
+    return "text-" + part;
+  }).join(" ");
+}
+
 export default function LandingPage() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
