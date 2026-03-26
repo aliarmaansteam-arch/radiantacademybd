@@ -204,6 +204,33 @@ export default function AdminLandingEditor() {
           </Card>
 
           <Card>
+            <CardHeader><CardTitle className="flex items-center gap-2"><Type className="h-5 w-5" />Section Headings (H2)</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
+              {heroForm && (
+                <>
+                  <BilingualInput label="Courses Section Heading" value={heroForm.courses_heading} valueBn={heroForm.courses_heading_bn}
+                    onChange={v => setHeroForm((p: any) => ({ ...p, courses_heading: v }))}
+                    onChangeBn={v => setHeroForm((p: any) => ({ ...p, courses_heading_bn: v }))}
+                    placeholder="Our Courses" />
+                  <BilingualInput label="Courses Section Subtitle" value={heroForm.courses_subtitle} valueBn={heroForm.courses_subtitle_bn}
+                    onChange={v => setHeroForm((p: any) => ({ ...p, courses_subtitle: v }))}
+                    onChangeBn={v => setHeroForm((p: any) => ({ ...p, courses_subtitle_bn: v }))}
+                    type="textarea" placeholder="Description below the courses heading" />
+                  <BilingualInput label="Team Messages Heading" value={heroForm.team_heading} valueBn={heroForm.team_heading_bn}
+                    onChange={v => setHeroForm((p: any) => ({ ...p, team_heading: v }))}
+                    onChangeBn={v => setHeroForm((p: any) => ({ ...p, team_heading_bn: v }))}
+                    placeholder="Messages from Our Team" />
+                  <div className="pt-2">
+                    <Button onClick={() => saveHero.mutate()} disabled={saveHero.isPending}>
+                      {saveHero.isPending ? "Saving..." : "Save Section Headings"}
+                    </Button>
+                  </div>
+                </>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><Type className="h-5 w-5" />Typography Guide</CardTitle>
             </CardHeader>
