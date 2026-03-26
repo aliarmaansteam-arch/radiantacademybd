@@ -586,6 +586,48 @@ export type Database = {
         }
         Relationships: []
       }
+      faq_items: {
+        Row: {
+          answer: string | null
+          answer_bn: string | null
+          category: string | null
+          category_bn: string | null
+          created_at: string
+          id: string
+          is_published: boolean
+          question: string
+          question_bn: string | null
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          answer?: string | null
+          answer_bn?: string | null
+          category?: string | null
+          category_bn?: string | null
+          created_at?: string
+          id?: string
+          is_published?: boolean
+          question: string
+          question_bn?: string | null
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          answer?: string | null
+          answer_bn?: string | null
+          category?: string | null
+          category_bn?: string | null
+          created_at?: string
+          id?: string
+          is_published?: boolean
+          question?: string
+          question_bn?: string | null
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       feedback: {
         Row: {
           content: string | null
@@ -1003,6 +1045,15 @@ export type Database = {
       site_settings: {
         Row: {
           bangla_enabled: boolean
+          contact_address: string | null
+          contact_address_bn: string | null
+          contact_email: string | null
+          contact_heading: string | null
+          contact_heading_bn: string | null
+          contact_map_embed: string | null
+          contact_phone: string | null
+          contact_subtitle: string | null
+          contact_subtitle_bn: string | null
           courses_heading: string | null
           courses_heading_bn: string | null
           courses_subtitle: string | null
@@ -1027,6 +1078,15 @@ export type Database = {
         }
         Insert: {
           bangla_enabled?: boolean
+          contact_address?: string | null
+          contact_address_bn?: string | null
+          contact_email?: string | null
+          contact_heading?: string | null
+          contact_heading_bn?: string | null
+          contact_map_embed?: string | null
+          contact_phone?: string | null
+          contact_subtitle?: string | null
+          contact_subtitle_bn?: string | null
           courses_heading?: string | null
           courses_heading_bn?: string | null
           courses_subtitle?: string | null
@@ -1051,6 +1111,15 @@ export type Database = {
         }
         Update: {
           bangla_enabled?: boolean
+          contact_address?: string | null
+          contact_address_bn?: string | null
+          contact_email?: string | null
+          contact_heading?: string | null
+          contact_heading_bn?: string | null
+          contact_map_embed?: string | null
+          contact_phone?: string | null
+          contact_subtitle?: string | null
+          contact_subtitle_bn?: string | null
           courses_heading?: string | null
           courses_heading_bn?: string | null
           courses_subtitle?: string | null
@@ -1112,6 +1181,7 @@ export type Database = {
           slug: string
           title: string
           title_bn: string | null
+          title_size: string | null
           updated_at: string
         }
         Insert: {
@@ -1123,6 +1193,7 @@ export type Database = {
           slug: string
           title: string
           title_bn?: string | null
+          title_size?: string | null
           updated_at?: string
         }
         Update: {
@@ -1134,6 +1205,7 @@ export type Database = {
           slug?: string
           title?: string
           title_bn?: string | null
+          title_size?: string | null
           updated_at?: string
         }
         Relationships: []
