@@ -116,7 +116,7 @@ export default function AdminLanding() {
         <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>{editing ? "Edit" : "Add"} Landing Section</DialogTitle></DialogHeader>
           <form onSubmit={e => { e.preventDefault(); save.mutate(); }} className="space-y-4">
-            <div><Label>Title</Label><Input value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))} required /></div>
+            <div><Label>Title (optional)</Label><Input value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))} placeholder="Leave empty for image-only banner" /></div>
             <div><Label>Content</Label><Textarea value={form.content} onChange={e => setForm(p => ({ ...p, content: e.target.value }))} rows={3} /></div>
             <div><Label>Images (Carousel)</Label><MultiImageUpload bucket="course-images" folder="landing" value={form.images} onChange={urls => setForm(p => ({ ...p, images: urls }))} max={10} /></div>
             <div className="grid grid-cols-2 gap-4">
