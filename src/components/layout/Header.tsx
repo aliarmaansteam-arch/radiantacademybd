@@ -13,6 +13,7 @@ export function Header() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, userRole, signOut } = useAuth();
+  const { language, t } = useLanguage();
 
   const { data: siteSettings } = useQuery({
     queryKey: ["site_settings"],
