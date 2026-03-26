@@ -62,6 +62,7 @@ const AdminCRM = lazyAdmin("AdminCRM");
 const AdminCommunication = lazyAdmin("AdminCommunication");
 const AdminTextMessages = lazyAdmin("AdminTextMessages");
 const AdminCourseCategories = lazyAdmin("AdminCourseCategories");
+const AdminAuthPage = lazy(() => import("@/pages/admin/AdminAuthPage"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -143,6 +144,7 @@ const App = () => (
                 <Route path="crm" element={<AdminCRM />} />
                 <Route path="communication" element={<AdminCommunication />} />
                 <Route path="text-messages" element={<AdminTextMessages />} />
+                <Route path="auth-page" element={<AdminAuthPage />} />
               </Route>
 
               <Route path="*" element={<NotFound />} />
