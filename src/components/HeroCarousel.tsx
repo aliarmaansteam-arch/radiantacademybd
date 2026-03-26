@@ -40,7 +40,7 @@ export function HeroCarousel({ images, className }: Props) {
   if (images.length === 1) {
     return (
       <div className={cn("absolute inset-0", className)}>
-        <img src={images[0]} alt="Hero" className="w-full h-full object-cover" loading="eager" fetchPriority="high" />
+        <img src={images[0]} alt="Hero" className="w-full h-full object-cover sm:object-cover object-center" loading="eager" fetchPriority="high" />
       </div>
     );
   }

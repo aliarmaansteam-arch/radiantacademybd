@@ -1,8 +1,8 @@
 import { useState, useRef, useCallback } from "react";
-import { Upload, X, Loader2, Plus } from "lucide-react";
+import { Upload, X, Loader2, Crop } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
-import { Button } from "./button";
+import { ImageCropper } from "./image-cropper";
 
 type Props = {
   bucket: string;
@@ -11,44 +11,101 @@ type Props = {
   className?: string;
   folder?: string;
   max?: number;
+  enableCrop?: boolean;
 };
 
-export function MultiImageUpload({ bucket, value = [], onChange, className, folder = "", max = 10 }: Props) {
+export function MultiImageUpload({ bucket, value = [], onChange, className, folder = "", max = 10, enableCrop = true }: Props) {
   const [uploading, setUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
+  const [cropIndex, setCropIndex] = useState<number | null>(null);
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const upload = useCallback(async (files: FileList | File[]) => {
+  const uploadBlob = useCallback(async (blob: Blob, ext = "jpg") => {
+    const path = `${folder ? folder + "/" : ""}${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+    const { error } = await supabase.storage.from(bucket).upload(path, blob, { upsert: true, contentType: blob.type });
+    if (error) throw error;
+    const { data: { publicUrl } } = supabase.storage.from(bucket).getPublicUrl(path);
+    return publicUrl;
+  }, [bucket, folder]);
+
+  const uploadWithoutCrop = useCallback(async (files: FileList | File[]) => {
     setUploading(true);
     const newUrls: string[] = [];
     for (const file of Array.from(files)) {
       if (!file.type.startsWith("image/")) continue;
       if (value.length + newUrls.length >= max) break;
-      const ext = file.name.split(".").pop();
-      const path = `${folder ? folder + "/" : ""}${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-      const { error } = await supabase.storage.from(bucket).upload(path, file, { upsert: true });
-      if (!error) {
-        const { data: { publicUrl } } = supabase.storage.from(bucket).getPublicUrl(path);
-        newUrls.push(publicUrl);
-      }
+      try {
+        const url = await uploadBlob(file, file.name.split(".").pop() || "jpg");
+        newUrls.push(url);
+      } catch {}
     }
     onChange([...value, ...newUrls]);
     setUploading(false);
-  }, [bucket, folder, onChange, value, max]);
+  }, [uploadBlob, onChange, value, max]);
+
+  const handleFilesSelected = useCallback((files: FileList | File[]) => {
+    const arr = Array.from(files).filter(f => f.type.startsWith("image/"));
+    if (!enableCrop || arr.length === 0) {
+      uploadWithoutCrop(arr);
+      return;
+    }
+    // Crop first file, queue rest
+    setPendingFiles(arr.slice(1));
+    const reader = new FileReader();
+    reader.onload = () => {
+      setCropIndex(null); // new upload, not re-crop
+      setCropSrc(reader.result as string);
+    };
+    reader.readAsDataURL(arr[0]);
+  }, [enableCrop, uploadWithoutCrop]);
+
+  const handleCropComplete = useCallback(async (blob: Blob) => {
+    setCropSrc(null);
+    setUploading(true);
+    try {
+      const url = await uploadBlob(blob);
+      if (cropIndex !== null) {
+        // Re-crop existing image
+        const updated = [...value];
+        updated[cropIndex] = url;
+        onChange(updated);
+      } else {
+        onChange([...value, url]);
+      }
+    } catch {}
+
+    // Process next pending file
+    if (pendingFiles.length > 0) {
+      const next = pendingFiles[0];
+      setPendingFiles(prev => prev.slice(1));
+      const reader = new FileReader();
+      reader.onload = () => {
+        setCropIndex(null);
+        setCropSrc(reader.result as string);
+      };
+      reader.readAsDataURL(next);
+    }
+    setUploading(false);
+  }, [uploadBlob, onChange, value, cropIndex, pendingFiles]);
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     setDragOver(false);
-    if (e.dataTransfer.files?.length) upload(e.dataTransfer.files);
-  }, [upload]);
+    if (e.dataTransfer.files?.length) handleFilesSelected(e.dataTransfer.files);
+  }, [handleFilesSelected]);
 
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files?.length) upload(e.target.files);
+    if (e.target.files?.length) handleFilesSelected(e.target.files);
     e.target.value = "";
   };
 
-  const remove = (index: number) => {
-    onChange(value.filter((_, i) => i !== index));
+  const remove = (index: number) => onChange(value.filter((_, i) => i !== index));
+
+  const recrop = (index: number) => {
+    setCropIndex(index);
+    setCropSrc(value[index]);
   };
 
   return (
@@ -58,13 +115,16 @@ export function MultiImageUpload({ bucket, value = [], onChange, className, fold
           {value.map((url, i) => (
             <div key={i} className="relative group">
               <img src={url} alt={`Image ${i + 1}`} className="h-20 w-20 rounded-lg object-cover border border-border" />
-              <button
-                type="button"
-                onClick={() => remove(i)}
-                className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-1 hover:opacity-80 opacity-0 group-hover:opacity-100 transition-opacity"
-              >
-                <X className="h-3 w-3" />
-              </button>
+              <div className="absolute -top-2 -right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                {enableCrop && (
+                  <button type="button" onClick={() => recrop(i)} className="bg-primary text-primary-foreground rounded-full p-1 hover:opacity-80" title="Re-crop">
+                    <Crop className="h-3 w-3" />
+                  </button>
+                )}
+                <button type="button" onClick={() => remove(i)} className="bg-destructive text-destructive-foreground rounded-full p-1 hover:opacity-80">
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
             </div>
           ))}
         </div>
@@ -85,12 +145,21 @@ export function MultiImageUpload({ bucket, value = [], onChange, className, fold
           ) : (
             <>
               <Upload className="h-6 w-6 text-muted-foreground mx-auto mb-1" />
-              <p className="text-xs text-muted-foreground">Drag & drop images or click to browse ({value.length}/{max})</p>
+              <p className="text-xs text-muted-foreground">Drag & drop images or click ({value.length}/{max})</p>
+              {enableCrop && <p className="text-xs text-muted-foreground">Crop each image before upload</p>}
             </>
           )}
         </div>
       )}
       <input ref={inputRef} type="file" accept="image/*" multiple onChange={handleFile} className="hidden" />
+      {cropSrc && (
+        <ImageCropper
+          open={!!cropSrc}
+          onOpenChange={(v) => { if (!v) { setCropSrc(null); setPendingFiles([]); } }}
+          imageSrc={cropSrc}
+          onCropComplete={handleCropComplete}
+        />
+      )}
     </div>
   );
 }
