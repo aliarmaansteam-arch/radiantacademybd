@@ -97,6 +97,7 @@ function FontSizeInjector() {
 const App = () => (
   <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
     <QueryClientProvider client={queryClient}>
+      <FontSizeInjector />
       <TooltipProvider>
         <Toaster />
         <Sonner />
