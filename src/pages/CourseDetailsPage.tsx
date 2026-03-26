@@ -51,7 +51,7 @@ export default function CourseDetailsPage() {
 
         <div className="bg-gradient-to-br from-primary/20 to-accent/20 rounded-2xl h-56 flex items-center justify-center mb-8 overflow-hidden">
           {course.image_url ? (
-            <img src={course.image_url} alt={t(course.title, course.title_bn)} className="w-full h-full object-cover" />
+            <img src={course.image_url} alt={t(course.title, course.title_bn)} className="w-full h-full object-cover" loading="lazy" />
           ) : (
             <BookOpen className="h-20 w-20 text-primary/40" />
           )}

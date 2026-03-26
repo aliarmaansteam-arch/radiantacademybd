@@ -53,7 +53,7 @@ export function Header() {
       <div className="container mx-auto flex items-center justify-between h-[4.5rem] px-4">
         <Link to="/" className="flex items-center gap-2.5">
           {siteSettings?.logo_url ? (
-            <img src={siteSettings.logo_url} alt="Logo" className="h-12 w-12 rounded-lg object-contain" />
+            <img src={siteSettings.logo_url} alt="Logo" className="h-12 w-12 rounded-lg object-contain" loading="eager" fetchPriority="high" />
           ) : (
             <GraduationCap className="h-10 w-10 text-primary" />
           )}

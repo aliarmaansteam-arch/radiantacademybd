@@ -183,7 +183,7 @@ export default function LandingPage() {
                     <Card className="card-hover h-full">
                       <div className="h-28 sm:h-40 bg-gradient-to-br from-primary/20 to-accent/20 rounded-t-xl flex items-center justify-center overflow-hidden">
                         {course.image_url ? (
-                          <img src={course.image_url} alt={t(course.title, course.title_bn)} className="w-full h-full object-cover" />
+                          <img src={course.image_url} alt={t(course.title, course.title_bn)} className="w-full h-full object-cover" loading="lazy" />
                         ) : (
                           <BookOpen className="h-8 w-8 sm:h-12 sm:w-12 text-primary/50" />
                         )}
@@ -271,7 +271,7 @@ function TeamMessagesSection({ messages, siteSettings }: { messages: any[]; site
                 <Card className="card-hover text-center p-2.5 sm:p-5 md:p-8 h-full flex flex-col">
                   <div className="mb-2 sm:mb-4 flex justify-center">
                     <Avatar className="w-12 h-12 sm:w-20 sm:h-20 md:w-24 md:h-24 border-primary/20 border-0">
-                      {msg.image_url ? <AvatarImage src={msg.image_url} alt={t(msg.author_name, msg.author_name_bn)} /> : null}
+                      {msg.image_url ? <AvatarImage src={msg.image_url} alt={t(msg.author_name, msg.author_name_bn)} loading="lazy" /> : null}
                       <AvatarFallback className="text-lg sm:text-2xl md:text-3xl font-bold">
                         {msg.author_name?.split(" ").map((n: string) => n[0]).join("").slice(0, 2)}
                       </AvatarFallback>
