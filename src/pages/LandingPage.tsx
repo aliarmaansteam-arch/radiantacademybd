@@ -188,7 +188,7 @@ export default function LandingPage() {
                           </Badge>
                           {course.duration && <span className={`text-xs text-muted-foreground ${bn ? "font-bangla" : ""}`}>{t(course.duration, course.duration_bn)}</span>}
                         </div>
-                        <h3 className={`font-semibold text-${(siteSettings as any)?.h3_size || "lg"} mb-1 ${bn ? "font-bangla" : ""}`}>{t(course.title, course.title_bn)}</h3>
+                        <h3 className={`font-semibold text-${h3Size} mb-1 ${bn ? "font-bangla" : ""}`}>{t(course.title, course.title_bn)}</h3>
                         <p className={`text-sm text-muted-foreground mb-3 line-clamp-2 ${bn ? "font-bangla" : ""}`}>{t(course.description, course.description_bn)}</p>
                         <div className="flex items-center justify-between">
                           {course.instructor && <span className={`text-sm text-muted-foreground ${bn ? "font-bangla" : ""}`}>{t(course.instructor, course.instructor_bn)}</span>}
