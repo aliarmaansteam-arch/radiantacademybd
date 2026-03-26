@@ -84,11 +84,28 @@ export default function LandingPage() {
   const h3FontSize = sizeMap[(siteSettings as any)?.h3_size || "lg"] || "1.125rem";
   const subtitleFontSize = sizeMap[(siteSettings as any)?.subtitle_size || "lg"] || "1.125rem";
   const siteNameFontSize = sizeMap[(siteSettings as any)?.site_name_size || "2xl"] || "1.5rem";
-  const categoryNames = ["All", ...(categories?.map((c: any) => t(c.name, c.name_bn)) || [])];
+  const parentCategories = (categories || []).filter((c: any) => !c.parent_id);
+  const getChildren = (parentId: string) => (categories || []).filter((c: any) => c.parent_id === parentId);
+  const [expandedParent, setExpandedParent] = useState<string | null>(null);
+
+  // Collect all selected category IDs for filtering
+  const getSelectedCategoryIds = (): string[] | null => {
+    if (selectedCategory === "All") return null;
+    // Find the category by translated name
+    const match = (categories || []).find((c: any) => t(c.name, c.name_bn) === selectedCategory);
+    if (!match) return null;
+    // If it's a parent, include it + all its children
+    if (!match.parent_id) {
+      const childIds = getChildren(match.id).map((c: any) => c.id);
+      return [match.id, ...childIds];
+    }
+    return [match.id];
+  };
+
+  const selectedIds = getSelectedCategoryIds();
 
   const filteredCourses = (courses || []).filter((c: any) => {
-    const catName = t(c.course_categories?.name, c.course_categories?.name_bn) || "";
-    const matchCategory = selectedCategory === "All" || catName === selectedCategory;
+    const matchCategory = !selectedIds || selectedIds.includes(c.category_id);
     const courseTitle = t(c.title, c.title_bn);
     const matchSearch = courseTitle.toLowerCase().includes(searchQuery.toLowerCase());
     return matchCategory && matchSearch;
