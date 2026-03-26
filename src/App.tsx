@@ -30,12 +30,13 @@ import StudentMessages from "@/pages/student/StudentMessages";
 import AdminLayout from "@/components/layout/AdminLayout";
 import AdminDashboard from "@/pages/admin/AdminDashboard";
 import {
-  AdminLanding, AdminNavLinks, AdminFooter, AdminSocialLinks, AdminSiteSettings,
-  AdminFloatingImages, AdminStaticPages, AdminMessages, AdminStudents, AdminTeachers,
+  AdminNavLinks, AdminFooter, AdminSocialLinks, AdminSiteSettings,
+  AdminStaticPages, AdminMessages, AdminStudents, AdminTeachers,
   AdminUserRoles, AdminInvitations, AdminCourses, AdminResults, AdminTimetable,
   AdminAttendance, AdminNotices, AdminFees, AdminExpenses, AdminInventory,
   AdminCRM, AdminCommunication, AdminTextMessages, AdminCourseCategories,
 } from "@/pages/admin/AdminPages";
+import AdminLandingEditor from "@/pages/admin/AdminLandingEditor";
 
 import NotFound from "@/pages/NotFound";
 
@@ -79,12 +80,11 @@ const App = () => (
               {/* Admin */}
               <Route path="/ra-admin" element={<ProtectedRoute requiredRole="admin"><AdminLayout /></ProtectedRoute>}>
                 <Route index element={<AdminDashboard />} />
-                <Route path="landing" element={<AdminLanding />} />
+                <Route path="landing" element={<AdminLandingEditor />} />
                 <Route path="nav-links" element={<AdminNavLinks />} />
                 <Route path="footer" element={<AdminFooter />} />
                 <Route path="social-links" element={<AdminSocialLinks />} />
                 <Route path="site-settings" element={<AdminSiteSettings />} />
-                <Route path="floating-images" element={<AdminFloatingImages />} />
                 <Route path="static-pages" element={<AdminStaticPages />} />
                 <Route path="messages" element={<AdminMessages />} />
                 <Route path="students" element={<AdminStudents />} />

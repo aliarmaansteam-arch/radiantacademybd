@@ -25,12 +25,11 @@ const adminNavGroups: NavGroup[] = [
   {
     label: "Content",
     items: [
-      { label: "Landing Sections", path: "/ra-admin/landing", icon: FileText },
+      { label: "Landing Page Editor", path: "/ra-admin/landing", icon: FileText },
       { label: "Nav Links", path: "/ra-admin/nav-links", icon: Link2 },
       { label: "Footer", path: "/ra-admin/footer", icon: Globe },
       { label: "Social Links", path: "/ra-admin/social-links", icon: Globe },
       { label: "Site Settings", path: "/ra-admin/site-settings", icon: Settings },
-      { label: "Floating Images", path: "/ra-admin/floating-images", icon: Image },
       { label: "Static Pages", path: "/ra-admin/static-pages", icon: FileText },
       { label: "Messages", path: "/ra-admin/messages", icon: MessageSquare },
     ],
