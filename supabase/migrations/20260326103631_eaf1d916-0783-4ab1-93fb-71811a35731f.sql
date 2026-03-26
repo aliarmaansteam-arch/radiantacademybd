@@ -1,0 +1,1 @@
+ALTER TABLE public.course_categories DROP CONSTRAINT IF EXISTS course_categories_name_key;
