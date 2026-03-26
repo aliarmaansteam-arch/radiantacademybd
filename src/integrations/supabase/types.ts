@@ -270,6 +270,7 @@ export type Database = {
           id: string
           name: string
           name_bn: string | null
+          parent_id: string | null
           sort_order: number
         }
         Insert: {
@@ -277,6 +278,7 @@ export type Database = {
           id?: string
           name: string
           name_bn?: string | null
+          parent_id?: string | null
           sort_order?: number
         }
         Update: {
@@ -284,9 +286,18 @@ export type Database = {
           id?: string
           name?: string
           name_bn?: string | null
+          parent_id?: string | null
           sort_order?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "course_categories_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "course_categories"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       course_images: {
         Row: {
