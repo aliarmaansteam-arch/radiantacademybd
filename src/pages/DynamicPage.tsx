@@ -121,7 +121,7 @@ export default function DynamicPage() {
               )}
               {block.type === "image" && block.imageUrl && (
                 <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
-                  <img src={block.imageUrl} alt="" className="w-full rounded-lg" />
+                  <img src={block.imageUrl} alt="" className="w-full rounded-lg object-contain max-h-[60vh]" />
                 </div>
               )}
               {block.type === "text_image" && (
