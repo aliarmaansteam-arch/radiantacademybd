@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -15,6 +16,27 @@ import { supabase } from "@/integrations/supabase/client";
 import { MultiImageUpload } from "@/components/ui/multi-image-upload";
 import { BilingualInput } from "@/components/BilingualInput";
 import { ImageUpload } from "@/components/ui/image-upload";
+
+/* ── Size options for heading selectors ── */
+const H1_SIZES = [
+  { value: "xl sm:2xl md:3xl", label: "Small" },
+  { value: "2xl sm:3xl md:4xl", label: "Medium" },
+  { value: "2xl sm:4xl md:5xl", label: "Large" },
+  { value: "2xl sm:4xl md:6xl", label: "Extra Large (Default)" },
+  { value: "3xl sm:5xl md:7xl", label: "Jumbo" },
+];
+const H2_SIZES = [
+  { value: "xl md:2xl", label: "Small" },
+  { value: "2xl md:3xl", label: "Medium" },
+  { value: "3xl md:4xl", label: "Large (Default)" },
+  { value: "3xl md:5xl", label: "Extra Large" },
+];
+const H3_SIZES = [
+  { value: "base", label: "Small" },
+  { value: "lg", label: "Medium (Default)" },
+  { value: "xl", label: "Large" },
+  { value: "2xl", label: "Extra Large" },
+];
 
 /* ── Landing Sections (Hero / Content blocks) ── */
 const emptySection = {
@@ -66,6 +88,9 @@ export default function AdminLandingEditor() {
       courses_subtitle_bn: (siteSettings as any).courses_subtitle_bn || "",
       team_heading: (siteSettings as any).team_heading || "Messages from Our Team",
       team_heading_bn: (siteSettings as any).team_heading_bn || "আমাদের টিমের বার্তা",
+      h1_size: (siteSettings as any).h1_size || "2xl sm:4xl md:6xl",
+      h2_size: (siteSettings as any).h2_size || "3xl md:4xl",
+      h3_size: (siteSettings as any).h3_size || "lg",
     });
   }
 
@@ -86,6 +111,9 @@ export default function AdminLandingEditor() {
         courses_subtitle_bn: heroForm.courses_subtitle_bn,
         team_heading: heroForm.team_heading,
         team_heading_bn: heroForm.team_heading_bn,
+        h1_size: heroForm.h1_size,
+        h2_size: heroForm.h2_size,
+        h3_size: heroForm.h3_size,
         updated_at: new Date().toISOString(),
       } as any).eq("id", siteSettings.id);
       if (error) throw error;
