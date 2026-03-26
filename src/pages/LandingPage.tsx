@@ -254,7 +254,7 @@ function TeamMessagesSection({ messages }: { messages: any[] }) {
               >
                 <Card className="card-hover text-center p-5 sm:p-8">
                   <div className="mb-4 flex justify-center">
-                    <Avatar className="w-24 h-24 border-4 border-primary/20 text-3xl">
+                    <Avatar className="w-24 h-24 border-primary/20 border-0 text-3xl">
                       {msg.image_url ? <AvatarImage src={msg.image_url} alt={t(msg.author_name, msg.author_name_bn)} /> : null}
                       <AvatarFallback className="text-2xl font-bold">
                         {msg.author_name?.split(" ").map((n: string) => n[0]).join("").slice(0, 2)}
