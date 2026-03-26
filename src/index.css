@@ -126,6 +126,9 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    overflow-x: hidden;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-display;
@@ -148,10 +151,6 @@
   h1.font-bangla, h2.font-bangla, h3.font-bangla, h4.font-bangla,
   .font-bangla h1, .font-bangla h2, .font-bangla h3, .font-bangla h4 {
     font-size: inherit;
-  }
-  p.font-bangla, span.font-bangla, a.font-bangla, li.font-bangla, div.font-bangla,
-  .font-bangla p, .font-bangla span, .font-bangla a {
-    font-size: 1.15em !important;
   }
 }
 
