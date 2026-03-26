@@ -257,7 +257,7 @@ function TeamMessagesSection({ messages, siteSettings }: { messages: any[]; site
         <h2 style={{ fontSize: h2FontSize }} className={`font-display font-bold text-center mb-10 ${bn ? "font-bangla" : ""}`}>
           {t(siteSettings?.team_heading || "Messages from Our Team", siteSettings?.team_heading_bn || "আমাদের টিমের বার্তা")}
         </h2>
-        <div className="grid grid-cols-2 gap-3 sm:gap-8 max-w-4xl mx-auto">
+        <div className="grid grid-cols-2 gap-3 sm:gap-6 md:gap-8 max-w-4xl mx-auto">
           {messages.map((msg: any, i: number) => {
             const msgContent = t(msg.content, msg.content_bn);
             return (
@@ -268,38 +268,38 @@ function TeamMessagesSection({ messages, siteSettings }: { messages: any[]; site
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
               >
-                <Card className="card-hover text-center p-3 sm:p-8">
-                  <div className="mb-3 sm:mb-4 flex justify-center">
-                    <Avatar className="w-16 h-16 sm:w-24 sm:h-24 border-primary/20 border-0 text-xl sm:text-3xl">
+                <Card className="card-hover text-center p-2.5 sm:p-5 md:p-8 h-full flex flex-col">
+                  <div className="mb-2 sm:mb-4 flex justify-center">
+                    <Avatar className="w-12 h-12 sm:w-20 sm:h-20 md:w-24 md:h-24 border-primary/20 border-0">
                       {msg.image_url ? <AvatarImage src={msg.image_url} alt={t(msg.author_name, msg.author_name_bn)} /> : null}
-                      <AvatarFallback className="text-2xl font-bold">
+                      <AvatarFallback className="text-lg sm:text-2xl md:text-3xl font-bold">
                         {msg.author_name?.split(" ").map((n: string) => n[0]).join("").slice(0, 2)}
                       </AvatarFallback>
                     </Avatar>
                   </div>
-                  <h3 className={`font-semibold text-sm sm:text-lg ${bn ? "font-bangla" : ""}`}>{t(msg.author_name, msg.author_name_bn)}</h3>
-                  <p className={`text-xs sm:text-sm text-muted-foreground ${bn ? "font-bangla" : ""}`}>
+                  <h3 className={`font-semibold text-xs sm:text-base md:text-lg leading-tight ${bn ? "font-bangla" : ""}`}>{t(msg.author_name, msg.author_name_bn)}</h3>
+                  <p className={`text-[10px] sm:text-xs md:text-sm text-muted-foreground mt-0.5 ${bn ? "font-bangla" : ""}`}>
                     {t(msg.role, msg.role_bn)}{msg.pronouns ? ` · ${msg.pronouns}` : ""}
                   </p>
-                  <h4 className={`font-display text-sm sm:text-lg font-medium mt-3 sm:mt-4 mb-1 sm:mb-2 ${bn ? "font-bangla" : ""}`}>{t(msg.title, msg.title_bn)}</h4>
-                  <p className={`text-xs sm:text-sm text-muted-foreground leading-relaxed whitespace-pre-line ${bn ? "font-bangla" : ""}`}>
+                  <h4 className={`font-display text-xs sm:text-base md:text-lg font-medium mt-2 sm:mt-4 mb-1 sm:mb-2 leading-tight ${bn ? "font-bangla" : ""}`}>{t(msg.title, msg.title_bn)}</h4>
+                  <p className={`text-[10px] sm:text-xs md:text-sm text-muted-foreground leading-relaxed whitespace-pre-line break-words flex-1 ${bn ? "font-bangla" : ""}`}>
                     {isLong(msgContent) && !expanded[msg.id]
                       ? getPreview(msgContent) + "..."
                       : msgContent
                     }
                   </p>
                   {isLong(msgContent) && (
-                    <div className="mt-3">
+                    <div className="mt-2 sm:mt-3">
                       {expanded[msg.id] ? (
-                        <Button variant="ghost" size="sm" onClick={() => setExpanded(p => ({ ...p, [msg.id]: false }))}>
+                        <Button variant="ghost" size="sm" className="text-[10px] sm:text-xs h-7 sm:h-8" onClick={() => setExpanded(p => ({ ...p, [msg.id]: false }))}>
                           {bn ? "কম দেখুন" : "Show Less"}
                         </Button>
                       ) : (
-                        <div className="flex gap-2 justify-center">
-                          <Button variant="ghost" size="sm" onClick={() => setExpanded(p => ({ ...p, [msg.id]: true }))}>
+                        <div className="flex flex-col sm:flex-row gap-1 sm:gap-2 justify-center">
+                          <Button variant="ghost" size="sm" className="text-[10px] sm:text-xs h-7 sm:h-8" onClick={() => setExpanded(p => ({ ...p, [msg.id]: true }))}>
                             {bn ? "আরও দেখুন" : "See More"}
                           </Button>
-                          <Button variant="outline" size="sm" asChild>
+                          <Button variant="outline" size="sm" className="text-[10px] sm:text-xs h-7 sm:h-8" asChild>
                             <Link to="/team-messages">{bn ? "পুরো বার্তা পড়ুন" : "Read Full Message"}</Link>
                           </Button>
                         </div>
