@@ -77,6 +77,9 @@ export function Footer() {
           {(footerSections || []).map((section: any) => (
             <div key={section.id}>
               <h3 className="font-semibold text-sm uppercase tracking-wider mb-4">{section.title}</h3>
+              {section.description && (
+                <p className="text-muted-foreground text-sm leading-relaxed mb-3">{section.description}</p>
+              )}
               <ul className="space-y-2">
                 {(section.footer_links || [])
                   .sort((a: any, b: any) => a.sort_order - b.sort_order)

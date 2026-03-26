@@ -33,7 +33,7 @@ import {
   AdminFloatingImages, AdminStaticPages, AdminMessages, AdminStudents, AdminTeachers,
   AdminUserRoles, AdminInvitations, AdminCourses, AdminResults, AdminTimetable,
   AdminAttendance, AdminNotices, AdminFees, AdminExpenses, AdminInventory,
-  AdminCRM, AdminCommunication, AdminTextMessages,
+  AdminCRM, AdminCommunication, AdminTextMessages, AdminCourseCategories,
 } from "@/pages/admin/AdminPages";
 
 import NotFound from "@/pages/NotFound";
@@ -90,6 +90,7 @@ const App = () => (
                 <Route path="user-roles" element={<AdminUserRoles />} />
                 <Route path="invitations" element={<AdminInvitations />} />
                 <Route path="courses" element={<AdminCourses />} />
+                <Route path="course-categories" element={<AdminCourseCategories />} />
                 <Route path="results" element={<AdminResults />} />
                 <Route path="timetable" element={<AdminTimetable />} />
                 <Route path="attendance" element={<AdminAttendance />} />
