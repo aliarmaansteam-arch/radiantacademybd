@@ -12,6 +12,7 @@ import LandingPage from "@/pages/LandingPage";
 import AboutPage from "@/pages/AboutPage";
 import ContactPage from "@/pages/ContactPage";
 import DynamicPage from "@/pages/DynamicPage";
+import TeamMessagesPage from "@/pages/TeamMessagesPage";
 import CourseDetailsPage from "@/pages/CourseDetailsPage";
 import LoginPage from "@/pages/LoginPage";
 import RegisterPage from "@/pages/RegisterPage";
