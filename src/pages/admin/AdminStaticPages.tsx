@@ -403,6 +403,10 @@ export default function AdminStaticPages() {
                             </Select>
                           </div>
                         </div>
+                        <div>
+                          <Label>Subtitle Text (বাংলা)</Label>
+                          <Input value={block.text_bn || ""} onChange={e => updateBlock(block.id, { text_bn: e.target.value })} placeholder="সাবটাইটেল লিখুন..." className="font-bangla" />
+                        </div>
                       </div>
                     )}
 
