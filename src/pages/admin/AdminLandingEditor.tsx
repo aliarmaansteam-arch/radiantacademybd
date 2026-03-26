@@ -18,25 +18,32 @@ import { BilingualInput } from "@/components/BilingualInput";
 import { ImageUpload } from "@/components/ui/image-upload";
 
 /* ── Size options for heading selectors ── */
-const H1_SIZES = [
-  { value: "xl sm:2xl md:3xl", label: "Small" },
-  { value: "2xl sm:3xl md:4xl", label: "Medium" },
-  { value: "2xl sm:4xl md:5xl", label: "Large" },
-  { value: "2xl sm:4xl md:6xl", label: "Extra Large (Default)" },
-  { value: "3xl sm:5xl md:7xl", label: "Jumbo" },
+const SIZE_OPTIONS = [
+  { value: "sm", label: "XS" },
+  { value: "base", label: "S" },
+  { value: "lg", label: "M" },
+  { value: "xl", label: "L" },
+  { value: "2xl", label: "XL" },
+  { value: "3xl", label: "2XL" },
+  { value: "4xl", label: "3XL" },
+  { value: "5xl", label: "4XL" },
+  { value: "6xl", label: "5XL" },
+  { value: "7xl", label: "6XL" },
 ];
-const H2_SIZES = [
-  { value: "xl md:2xl", label: "Small" },
-  { value: "2xl md:3xl", label: "Medium" },
-  { value: "3xl md:4xl", label: "Large (Default)" },
-  { value: "3xl md:5xl", label: "Extra Large" },
-];
-const H3_SIZES = [
-  { value: "base", label: "Small" },
-  { value: "lg", label: "Medium (Default)" },
-  { value: "xl", label: "Large" },
-  { value: "2xl", label: "Extra Large" },
-];
+
+function SizeSelector({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="flex items-center gap-2">
+      <Label className="text-xs text-muted-foreground whitespace-nowrap">{label}</Label>
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger className="w-24 h-8 text-xs"><SelectValue /></SelectTrigger>
+        <SelectContent>
+          {SIZE_OPTIONS.map(s => <SelectItem key={s.value} value={s.value}>{s.label} ({s.value})</SelectItem>)}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
 
 /* ── Landing Sections (Hero / Content blocks) ── */
 const emptySection = {
