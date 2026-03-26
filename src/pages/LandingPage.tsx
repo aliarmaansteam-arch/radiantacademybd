@@ -115,7 +115,7 @@ export default function LandingPage() {
               transition={{ duration: 0.6 }}
               className="max-w-2xl"
             >
-              <h1 className={`font-display text-2xl sm:text-4xl md:text-6xl font-bold text-white mb-3 md:mb-4 leading-tight ${bn ? "font-bangla" : ""}`}>
+              <h1 className={`font-display ${h1Class} font-bold text-white mb-3 md:mb-4 leading-tight ${bn ? "font-bangla" : ""}`}>
                 {heroTitle || "Welcome"}
               </h1>
               <p className={`text-white/85 text-base sm:text-lg md:text-xl mb-6 md:mb-8 leading-relaxed ${bn ? "font-bangla" : ""}`}>
@@ -138,7 +138,7 @@ export default function LandingPage() {
         <section id="courses" className="section-padding">
           <div className="container mx-auto">
             <div className="text-center mb-10">
-              <h2 className={`font-display text-3xl md:text-4xl font-bold mb-3 ${bn ? "font-bangla" : ""}`}>
+              <h2 className={`font-display ${h2Class} font-bold mb-3 ${bn ? "font-bangla" : ""}`}>
                 {t((siteSettings as any)?.courses_heading || "Our Courses", (siteSettings as any)?.courses_heading_bn || "আমাদের কোর্সসমূহ")}
               </h2>
               <p className={`text-muted-foreground max-w-lg mx-auto ${bn ? "font-bangla" : ""}`}>
@@ -196,7 +196,7 @@ export default function LandingPage() {
                           </Badge>
                           {course.duration && <span className={`text-xs text-muted-foreground ${bn ? "font-bangla" : ""}`}>{t(course.duration, course.duration_bn)}</span>}
                         </div>
-                        <h3 className={`font-semibold text-lg mb-1 ${bn ? "font-bangla" : ""}`}>{t(course.title, course.title_bn)}</h3>
+                        <h3 className={`font-semibold text-${(siteSettings as any)?.h3_size || "lg"} mb-1 ${bn ? "font-bangla" : ""}`}>{t(course.title, course.title_bn)}</h3>
                         <p className={`text-sm text-muted-foreground mb-3 line-clamp-2 ${bn ? "font-bangla" : ""}`}>{t(course.description, course.description_bn)}</p>
                         <div className="flex items-center justify-between">
                           {course.instructor && <span className={`text-sm text-muted-foreground ${bn ? "font-bangla" : ""}`}>{t(course.instructor, course.instructor_bn)}</span>}
