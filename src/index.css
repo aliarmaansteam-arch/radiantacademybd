@@ -131,8 +131,8 @@
     @apply font-display;
   }
   .font-bangla {
-    font-size: 1.15em;
-    line-height: 1.6;
+    font-size: 1.25em !important;
+    line-height: 1.7 !important;
   }
 }
 
