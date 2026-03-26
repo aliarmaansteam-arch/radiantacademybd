@@ -65,8 +65,8 @@ export function HeroCarousel({ images, className }: Props) {
             className={cn(
               "w-2.5 h-2.5 rounded-full transition-all duration-300",
               i === selectedIndex
-                ? "bg-white scale-125"
-                : "bg-white/50 hover:bg-white/75"
+                ? "bg-secondary scale-125"
+                : "bg-secondary/50 hover:bg-secondary/75"
             )}
             aria-label={`Go to slide ${i + 1}`}
           />

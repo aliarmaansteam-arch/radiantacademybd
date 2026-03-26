@@ -48,6 +48,7 @@ const adminNavGroups: NavGroup[] = [
     label: "Academic",
     items: [
       { label: "Courses", path: "/ra-admin/courses", icon: BookOpen },
+      { label: "Course Categories", path: "/ra-admin/course-categories", icon: BookOpen },
       { label: "Results", path: "/ra-admin/results", icon: Award },
       { label: "Timetable", path: "/ra-admin/timetable", icon: Calendar },
       { label: "Attendance", path: "/ra-admin/attendance", icon: ClipboardCheck },

@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { UrlSuggestInput } from "@/components/ui/url-suggest-input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -18,7 +19,7 @@ export default function AdminFooter() {
   const [linkOpen, setLinkOpen] = useState(false);
   const [editingSec, setEditingSec] = useState<any>(null);
   const [editingLink, setEditingLink] = useState<any>(null);
-  const [secForm, setSecForm] = useState({ title: "", sort_order: 0 });
+  const [secForm, setSecForm] = useState({ title: "", description: "", sort_order: 0 });
   const [linkForm, setLinkForm] = useState({ section_id: "", label: "", url: "", sort_order: 0 });
 
   const { data: sections, isLoading } = useQuery({
@@ -28,8 +29,8 @@ export default function AdminFooter() {
 
   const saveSec = useMutation({
     mutationFn: async () => {
-      if (editingSec) { const { error } = await supabase.from("footer_sections").update(secForm).eq("id", editingSec.id); if (error) throw error; }
-      else { const { error } = await supabase.from("footer_sections").insert(secForm); if (error) throw error; }
+      if (editingSec) { const { error } = await supabase.from("footer_sections").update(secForm as any).eq("id", editingSec.id); if (error) throw error; }
+      else { const { error } = await supabase.from("footer_sections").insert(secForm as any); if (error) throw error; }
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["footer_sections"] }); setSecOpen(false); toast({ title: "Saved" }); },
     onError: (e: any) => toast({ title: "Error", description: e.message, variant: "destructive" }),
@@ -54,8 +55,8 @@ export default function AdminFooter() {
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["footer_sections"] }); toast({ title: "Deleted" }); },
   });
 
-  const openNewSec = () => { setEditingSec(null); setSecForm({ title: "", sort_order: 0 }); setSecOpen(true); };
-  const openEditSec = (s: any) => { setEditingSec(s); setSecForm({ title: s.title, sort_order: s.sort_order }); setSecOpen(true); };
+  const openNewSec = () => { setEditingSec(null); setSecForm({ title: "", description: "", sort_order: 0 }); setSecOpen(true); };
+  const openEditSec = (s: any) => { setEditingSec(s); setSecForm({ title: s.title, description: s.description || "", sort_order: s.sort_order }); setSecOpen(true); };
   const openNewLink = (sectionId: string) => { setEditingLink(null); setLinkForm({ section_id: sectionId, label: "", url: "", sort_order: 0 }); setLinkOpen(true); };
   const openEditLink = (l: any) => { setEditingLink(l); setLinkForm({ section_id: l.section_id, label: l.label, url: l.url, sort_order: l.sort_order }); setLinkOpen(true); };
 
@@ -105,6 +106,7 @@ export default function AdminFooter() {
           <DialogHeader><DialogTitle>{editingSec ? "Edit" : "Add"} Footer Section</DialogTitle></DialogHeader>
           <form onSubmit={e => { e.preventDefault(); saveSec.mutate(); }} className="space-y-4">
             <div><Label>Title</Label><Input value={secForm.title} onChange={e => setSecForm(p => ({ ...p, title: e.target.value }))} required /></div>
+            <div><Label>Description / Text</Label><Textarea value={secForm.description} onChange={e => setSecForm(p => ({ ...p, description: e.target.value }))} rows={3} placeholder="Optional text displayed in this footer section" /></div>
             <div><Label>Sort Order</Label><Input type="number" value={secForm.sort_order} onChange={e => setSecForm(p => ({ ...p, sort_order: parseInt(e.target.value) || 0 }))} /></div>
             <DialogFooter><Button type="submit" disabled={saveSec.isPending}>{saveSec.isPending ? "Saving..." : "Save"}</Button></DialogFooter>
           </form>
