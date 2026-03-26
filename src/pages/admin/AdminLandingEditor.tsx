@@ -210,6 +210,11 @@ export default function AdminLandingEditor() {
                     <ImageUpload bucket="course-images" folder="branding" value={heroForm.logo_url}
                       onChange={url => setHeroForm((p: any) => ({ ...p, logo_url: url }))} />
                   </div>
+                  <div className="pt-2">
+                    <Button onClick={() => saveHero.mutate()} disabled={saveHero.isPending}>
+                      {saveHero.isPending ? "Saving..." : "Save Branding"}
+                    </Button>
+                  </div>
                 </>
               )}
             </CardContent>
@@ -220,10 +225,16 @@ export default function AdminLandingEditor() {
             <CardContent className="space-y-4">
               {heroForm && (
                 <>
-                  <BilingualInput label="Welcome Title (H1)" value={heroForm.welcome_title} valueBn={heroForm.welcome_title_bn}
-                    onChange={v => setHeroForm((p: any) => ({ ...p, welcome_title: v }))}
-                    onChangeBn={v => setHeroForm((p: any) => ({ ...p, welcome_title_bn: v }))}
-                    placeholder="Main heading displayed on hero" />
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <Label className="font-semibold">Welcome Title (H1)</Label>
+                      <SizeSelector label="Size" value={heroForm.h1_size} onChange={v => setHeroForm((p: any) => ({ ...p, h1_size: v }))} />
+                    </div>
+                    <BilingualInput label="" value={heroForm.welcome_title} valueBn={heroForm.welcome_title_bn}
+                      onChange={v => setHeroForm((p: any) => ({ ...p, welcome_title: v }))}
+                      onChangeBn={v => setHeroForm((p: any) => ({ ...p, welcome_title_bn: v }))}
+                      placeholder="Main heading displayed on hero" />
+                  </div>
                   <BilingualInput label="Welcome Subtitle" value={heroForm.welcome_subtitle} valueBn={heroForm.welcome_subtitle_bn}
                     onChange={v => setHeroForm((p: any) => ({ ...p, welcome_subtitle: v }))}
                     onChangeBn={v => setHeroForm((p: any) => ({ ...p, welcome_subtitle_bn: v }))}
