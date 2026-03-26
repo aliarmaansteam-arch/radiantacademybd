@@ -60,6 +60,12 @@ export default function AdminLandingEditor() {
       site_name: siteSettings.site_name || "",
       site_name_bn: siteSettings.site_name_bn || "",
       logo_url: siteSettings.logo_url || "",
+      courses_heading: (siteSettings as any).courses_heading || "Our Courses",
+      courses_heading_bn: (siteSettings as any).courses_heading_bn || "আমাদের কোর্সসমূহ",
+      courses_subtitle: (siteSettings as any).courses_subtitle || "",
+      courses_subtitle_bn: (siteSettings as any).courses_subtitle_bn || "",
+      team_heading: (siteSettings as any).team_heading || "Messages from Our Team",
+      team_heading_bn: (siteSettings as any).team_heading_bn || "আমাদের টিমের বার্তা",
     });
   }
 
@@ -74,8 +80,14 @@ export default function AdminLandingEditor() {
         site_name: heroForm.site_name,
         site_name_bn: heroForm.site_name_bn,
         logo_url: heroForm.logo_url,
+        courses_heading: heroForm.courses_heading,
+        courses_heading_bn: heroForm.courses_heading_bn,
+        courses_subtitle: heroForm.courses_subtitle,
+        courses_subtitle_bn: heroForm.courses_subtitle_bn,
+        team_heading: heroForm.team_heading,
+        team_heading_bn: heroForm.team_heading_bn,
         updated_at: new Date().toISOString(),
-      }).eq("id", siteSettings.id);
+      } as any).eq("id", siteSettings.id);
       if (error) throw error;
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["site_settings"] }); toast({ title: "Hero settings saved" }); },
