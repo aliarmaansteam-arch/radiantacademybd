@@ -19,7 +19,9 @@ type ContentBlock = {
   id: string;
   type: "text" | "image" | "text_image" | "gallery" | "heading" | "subtitle" | "logo";
   text?: string;
+  text_bn?: string;
   title?: string;
+  title_bn?: string;
   imageUrl?: string;
   imagePosition?: "left" | "right";
   images?: string[];
