@@ -116,7 +116,7 @@ export default function LandingPage() {
               <h1 style={{ fontSize: h1FontSize }} className={`font-display font-bold text-white mb-3 md:mb-4 leading-tight ${bn ? "font-bangla" : ""}`}>
                 {heroTitle || "Welcome"}
               </h1>
-              <p className={`text-white/85 text-base sm:text-lg md:text-xl mb-6 md:mb-8 leading-relaxed ${bn ? "font-bangla" : ""}`}>
+              <p style={{ fontSize: subtitleFontSize }} className={`text-white/85 mb-6 md:mb-8 leading-relaxed ${bn ? "font-bangla" : ""}`}>
                 {heroContent || ""}
               </p>
               {hero?.button_text && (
