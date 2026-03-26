@@ -16,7 +16,7 @@ export default {
       fontFamily: {
         sans: ["Inter", "system-ui", "sans-serif"],
         display: ["Playfair Display", "Georgia", "serif"],
-        bangla: ["Mehdi Ekushey", "Noto Sans Bengali", "sans-serif"],
+        bangla: ["Mehdi Ekushey", "Playfair Display", "Georgia", "serif"],
       },
       colors: {
         border: "hsl(var(--border))",
