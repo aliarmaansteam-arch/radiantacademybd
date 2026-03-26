@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Eye, EyeOff, GraduationCap, Loader2 } from "lucide-react";
@@ -9,6 +9,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import HCaptcha from "@hcaptcha/react-hcaptcha";
+
+const HCAPTCHA_SITEKEY = "95a2f2a2-1fc4-4e28-9af6-9bb21784bb38";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -17,18 +20,29 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [studentId, setStudentId] = useState("");
   const [sidPassword, setSidPassword] = useState("");
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const captchaRef = useRef<HCaptcha>(null);
   const { toast } = useToast();
   const navigate = useNavigate();
 
   const handleEmailLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!captchaToken) {
+      toast({ title: "Please complete the captcha", variant: "destructive" });
+      return;
+    }
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+      options: { captchaToken },
+    });
+    captchaRef.current?.resetCaptcha();
+    setCaptchaToken(null);
     setLoading(false);
     if (error) {
       toast({ title: "Login Failed", description: error.message, variant: "destructive" });
     } else {
-      // Check role and redirect
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         const { data: roleData } = await supabase.from("user_roles").select("role").eq("user_id", user.id).limit(1).maybeSingle();
@@ -39,15 +53,26 @@ export default function LoginPage() {
 
   const handleStudentIdLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!captchaToken) {
+      toast({ title: "Please complete the captcha", variant: "destructive" });
+      return;
+    }
     setLoading(true);
-    // Lookup email by student ID using the db function
     const { data: emailResult, error: lookupError } = await supabase.rpc("get_email_by_student_id", { p_student_id: studentId });
     if (lookupError || !emailResult) {
       setLoading(false);
+      captchaRef.current?.resetCaptcha();
+      setCaptchaToken(null);
       toast({ title: "Login Failed", description: "Student ID not found.", variant: "destructive" });
       return;
     }
-    const { error } = await supabase.auth.signInWithPassword({ email: emailResult, password: sidPassword });
+    const { error } = await supabase.auth.signInWithPassword({
+      email: emailResult,
+      password: sidPassword,
+      options: { captchaToken },
+    });
+    captchaRef.current?.resetCaptcha();
+    setCaptchaToken(null);
     setLoading(false);
     if (error) {
       toast({ title: "Login Failed", description: error.message, variant: "destructive" });
@@ -93,6 +118,9 @@ export default function LoginPage() {
                       </button>
                     </div>
                   </div>
+                  <div className="flex justify-center">
+                    <HCaptcha sitekey={HCAPTCHA_SITEKEY} onVerify={setCaptchaToken} onExpire={() => setCaptchaToken(null)} ref={captchaRef} />
+                  </div>
                   <Button type="submit" className="w-full" disabled={loading}>
                     {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
                     Sign In
@@ -114,6 +142,9 @@ export default function LoginPage() {
                         {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
                     </div>
+                  </div>
+                  <div className="flex justify-center">
+                    <HCaptcha sitekey={HCAPTCHA_SITEKEY} onVerify={setCaptchaToken} onExpire={() => setCaptchaToken(null)} ref={captchaRef} />
                   </div>
                   <Button type="submit" className="w-full" disabled={loading}>
                     {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
