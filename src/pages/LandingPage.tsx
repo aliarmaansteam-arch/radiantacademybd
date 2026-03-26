@@ -162,8 +162,7 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center gap-4 mb-8 text-3xl">
-              <div className="flex gap-2 overflow-x-auto pb-2 sm:pb-0 sm:flex-wrap justify-start sm:justify-center no-scrollbar">
+            <div className="flex flex-col sm:flex-row items-start gap-4 mb-8">
               <div className="flex flex-col items-start sm:items-center gap-2 w-full">
                 <div className="flex gap-2 overflow-x-auto pb-2 sm:pb-0 sm:flex-wrap justify-start sm:justify-center no-scrollbar">
                   <button
