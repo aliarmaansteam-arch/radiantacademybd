@@ -1059,6 +1059,8 @@ export type Database = {
           courses_subtitle: string | null
           courses_subtitle_bn: string | null
           created_at: string
+          font_size_bn: string | null
+          font_size_en: string | null
           h1_size: string | null
           h2_size: string | null
           h3_size: string | null
@@ -1092,6 +1094,8 @@ export type Database = {
           courses_subtitle?: string | null
           courses_subtitle_bn?: string | null
           created_at?: string
+          font_size_bn?: string | null
+          font_size_en?: string | null
           h1_size?: string | null
           h2_size?: string | null
           h3_size?: string | null
@@ -1125,6 +1129,8 @@ export type Database = {
           courses_subtitle?: string | null
           courses_subtitle_bn?: string | null
           created_at?: string
+          font_size_bn?: string | null
+          font_size_en?: string | null
           h1_size?: string | null
           h2_size?: string | null
           h3_size?: string | null
