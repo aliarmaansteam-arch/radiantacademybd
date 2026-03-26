@@ -20,6 +20,7 @@ const adminNavGroups: NavGroup[] = [
     label: "Overview",
     items: [
       { label: "Dashboard", path: "/ra-admin", icon: LayoutDashboard },
+      { label: "Auth Page", path: "/ra-admin/auth-page", icon: UserCheck },
     ],
   },
   {
