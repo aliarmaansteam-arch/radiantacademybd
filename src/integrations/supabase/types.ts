@@ -913,6 +913,9 @@ export type Database = {
           courses_subtitle: string | null
           courses_subtitle_bn: string | null
           created_at: string
+          h1_size: string | null
+          h2_size: string | null
+          h3_size: string | null
           id: string
           logo_url: string | null
           site_name: string
@@ -932,6 +935,9 @@ export type Database = {
           courses_subtitle?: string | null
           courses_subtitle_bn?: string | null
           created_at?: string
+          h1_size?: string | null
+          h2_size?: string | null
+          h3_size?: string | null
           id?: string
           logo_url?: string | null
           site_name?: string
@@ -951,6 +957,9 @@ export type Database = {
           courses_subtitle?: string | null
           courses_subtitle_bn?: string | null
           created_at?: string
+          h1_size?: string | null
+          h2_size?: string | null
+          h3_size?: string | null
           id?: string
           logo_url?: string | null
           site_name?: string
