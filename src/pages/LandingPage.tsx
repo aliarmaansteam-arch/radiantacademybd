@@ -181,9 +181,9 @@ export default function LandingPage() {
                     transition={{ delay: i * 0.05 }}
                   >
                     <Card className="card-hover h-full">
-                      <div className="h-28 sm:h-40 bg-gradient-to-br from-primary/20 to-accent/20 rounded-t-xl flex items-center justify-center overflow-hidden">
+                      <div className="aspect-video bg-gradient-to-br from-primary/20 to-accent/20 rounded-t-xl flex items-center justify-center overflow-hidden">
                         {course.image_url ? (
-                          <img src={course.image_url} alt={t(course.title, course.title_bn)} className="w-full h-full object-cover" loading="lazy" />
+                          <img src={course.image_url} alt={t(course.title, course.title_bn)} className="w-full h-full object-contain" loading="lazy" />
                         ) : (
                           <BookOpen className="h-8 w-8 sm:h-12 sm:w-12 text-primary/50" />
                         )}
