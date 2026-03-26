@@ -908,11 +908,17 @@ export type Database = {
       site_settings: {
         Row: {
           bangla_enabled: boolean
+          courses_heading: string | null
+          courses_heading_bn: string | null
+          courses_subtitle: string | null
+          courses_subtitle_bn: string | null
           created_at: string
           id: string
           logo_url: string | null
           site_name: string
           site_name_bn: string | null
+          team_heading: string | null
+          team_heading_bn: string | null
           updated_at: string
           welcome_subtitle: string | null
           welcome_subtitle_bn: string | null
@@ -921,11 +927,17 @@ export type Database = {
         }
         Insert: {
           bangla_enabled?: boolean
+          courses_heading?: string | null
+          courses_heading_bn?: string | null
+          courses_subtitle?: string | null
+          courses_subtitle_bn?: string | null
           created_at?: string
           id?: string
           logo_url?: string | null
           site_name?: string
           site_name_bn?: string | null
+          team_heading?: string | null
+          team_heading_bn?: string | null
           updated_at?: string
           welcome_subtitle?: string | null
           welcome_subtitle_bn?: string | null
@@ -934,11 +946,17 @@ export type Database = {
         }
         Update: {
           bangla_enabled?: boolean
+          courses_heading?: string | null
+          courses_heading_bn?: string | null
+          courses_subtitle?: string | null
+          courses_subtitle_bn?: string | null
           created_at?: string
           id?: string
           logo_url?: string | null
           site_name?: string
           site_name_bn?: string | null
+          team_heading?: string | null
+          team_heading_bn?: string | null
           updated_at?: string
           welcome_subtitle?: string | null
           welcome_subtitle_bn?: string | null
