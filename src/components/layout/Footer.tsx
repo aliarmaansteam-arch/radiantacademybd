@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Facebook, Instagram, Linkedin, Youtube, GraduationCap, MessageCircle } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const socialIcons: Record<string, React.ComponentType<{ className?: string }>> = {
   facebook: Facebook,
@@ -12,6 +13,9 @@ const socialIcons: Record<string, React.ComponentType<{ className?: string }>> =
 };
 
 export function Footer() {
+  const { language, t } = useLanguage();
+  const bn = language === "bn";
+
   const { data: siteSettings } = useQuery({
     queryKey: ["site_settings"],
     queryFn: async () => {
@@ -49,10 +53,12 @@ export function Footer() {
               ) : (
                 <GraduationCap className="h-7 w-7 text-primary" />
               )}
-              <span className="font-display text-lg font-bold">{siteSettings?.site_name || "Academy"}</span>
+              <span className={`font-display text-lg font-bold ${bn ? "font-bangla" : ""}`}>
+                {t(siteSettings?.site_name, siteSettings?.site_name_bn) || "Academy"}
+              </span>
             </Link>
-            <p className="text-muted-foreground text-sm leading-relaxed mb-4">
-              {siteSettings?.welcome_subtitle || ""}
+            <p className={`text-muted-foreground text-sm leading-relaxed mb-4 ${bn ? "font-bangla" : ""}`}>
+              {t(siteSettings?.welcome_subtitle, siteSettings?.welcome_subtitle_bn) || ""}
             </p>
             {visibleSocials.length > 0 && (
               <div className="flex gap-3">
@@ -76,9 +82,13 @@ export function Footer() {
 
           {(footerSections || []).map((section: any) => (
             <div key={section.id}>
-              <h3 className="font-semibold text-sm uppercase tracking-wider mb-4">{section.title}</h3>
-              {section.description && (
-                <p className="text-muted-foreground text-sm leading-relaxed mb-3">{section.description}</p>
+              <h3 className={`font-semibold text-sm uppercase tracking-wider mb-4 ${bn ? "font-bangla" : ""}`}>
+                {t(section.title, section.title_bn)}
+              </h3>
+              {(t(section.description, section.description_bn)) && (
+                <p className={`text-muted-foreground text-sm leading-relaxed mb-3 ${bn ? "font-bangla" : ""}`}>
+                  {t(section.description, section.description_bn)}
+                </p>
               )}
               <ul className="space-y-2">
                 {(section.footer_links || [])
@@ -86,12 +96,12 @@ export function Footer() {
                   .map((link: any) => (
                   <li key={link.id}>
                     {link.url.startsWith("/") ? (
-                      <Link to={link.url} className="text-muted-foreground text-sm hover:text-primary transition-colors">
-                        {link.label}
+                      <Link to={link.url} className={`text-muted-foreground text-sm hover:text-primary transition-colors ${bn ? "font-bangla" : ""}`}>
+                        {t(link.label, link.label_bn)}
                       </Link>
                     ) : (
-                      <a href={link.url} className="text-muted-foreground text-sm hover:text-primary transition-colors">
-                        {link.label}
+                      <a href={link.url} className={`text-muted-foreground text-sm hover:text-primary transition-colors ${bn ? "font-bangla" : ""}`}>
+                        {t(link.label, link.label_bn)}
                       </a>
                     )}
                   </li>
@@ -102,7 +112,7 @@ export function Footer() {
         </div>
 
         <div className="border-t border-border mt-8 pt-8 text-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} {siteSettings?.site_name || "Academy"}. All rights reserved.
+          © {new Date().getFullYear()} {t(siteSettings?.site_name, siteSettings?.site_name_bn) || "Academy"}. All rights reserved.
         </div>
       </div>
     </footer>

@@ -4,8 +4,12 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function TeamMessagesPage() {
+  const { language, t } = useLanguage();
+  const bn = language === "bn";
+
   const { data: messages, isLoading } = useQuery({
     queryKey: ["admin_messages"],
     queryFn: async () => {
@@ -18,7 +22,9 @@ export default function TeamMessagesPage() {
 
   return (
     <div className="container mx-auto px-4 py-12">
-      <h1 className="font-display text-3xl md:text-4xl font-bold text-center mb-10">Our Team's Messages</h1>
+      <h1 className={`font-display text-3xl md:text-4xl font-bold text-center mb-10 ${bn ? "font-bangla" : ""}`}>
+        {bn ? "আমাদের টিমের বার্তা" : "Our Team's Messages"}
+      </h1>
       <div className="space-y-10 max-w-3xl mx-auto">
         {messages?.map((msg: any, i: number) => (
           <motion.div
@@ -30,20 +36,22 @@ export default function TeamMessagesPage() {
             <Card className="p-8">
               <div className="flex items-center gap-4 mb-6">
                 <Avatar className="w-16 h-16 border-4 border-primary/20">
-                  {msg.image_url ? <AvatarImage src={msg.image_url} alt={msg.author_name} /> : null}
+                  {msg.image_url ? <AvatarImage src={msg.image_url} alt={t(msg.author_name, msg.author_name_bn)} /> : null}
                   <AvatarFallback className="text-xl font-bold">
                     {msg.author_name?.split(" ").map((n: string) => n[0]).join("").slice(0, 2)}
                   </AvatarFallback>
                 </Avatar>
                 <div>
-                  <h2 className="font-semibold text-lg">{msg.author_name}</h2>
-                  <p className="text-sm text-muted-foreground">
-                    {msg.role}{msg.pronouns ? ` · ${msg.pronouns}` : ""}
+                  <h2 className={`font-semibold text-lg ${bn ? "font-bangla" : ""}`}>{t(msg.author_name, msg.author_name_bn)}</h2>
+                  <p className={`text-sm text-muted-foreground ${bn ? "font-bangla" : ""}`}>
+                    {t(msg.role, msg.role_bn)}{msg.pronouns ? ` · ${msg.pronouns}` : ""}
                   </p>
                 </div>
               </div>
-              <h3 className="font-display text-xl font-medium mb-3">{msg.title}</h3>
-              <div className="text-muted-foreground leading-relaxed whitespace-pre-line">{msg.content}</div>
+              <h3 className={`font-display text-xl font-medium mb-3 ${bn ? "font-bangla" : ""}`}>{t(msg.title, msg.title_bn)}</h3>
+              <div className={`text-muted-foreground leading-relaxed whitespace-pre-line ${bn ? "font-bangla" : ""}`}>
+                {t(msg.content, msg.content_bn)}
+              </div>
             </Card>
           </motion.div>
         ))}

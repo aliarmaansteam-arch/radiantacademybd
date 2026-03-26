@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { HeroCarousel } from "@/components/HeroCarousel";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 function parseImages(imageUrl: string | null): string[] {
   if (!imageUrl) return [];
@@ -25,6 +26,8 @@ function parseImages(imageUrl: string | null): string[] {
 export default function LandingPage() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
+  const { language, t } = useLanguage();
+  const bn = language === "bn";
 
   const { data: siteSettings } = useQuery({
     queryKey: ["site_settings"],
@@ -45,7 +48,7 @@ export default function LandingPage() {
   const { data: courses, isLoading: coursesLoading } = useQuery({
     queryKey: ["courses"],
     queryFn: async () => {
-      const { data } = await supabase.from("courses").select("*, course_categories(name)").order("title");
+      const { data } = await supabase.from("courses").select("*, course_categories(name, name_bn)").order("title");
       return data || [];
     },
   });
@@ -68,13 +71,16 @@ export default function LandingPage() {
 
   const hero = landingSections?.find((s: any) => s.is_featured);
   const heroImages = parseImages(hero?.image_url || null);
-  const hasHeroText = !!(hero?.title?.trim() || hero?.content?.trim() || siteSettings?.welcome_title || siteSettings?.welcome_subtitle);
-  const categoryNames = ["All", ...(categories?.map((c: any) => c.name) || [])];
+  const heroTitle = t(hero?.title, hero?.title_bn) || t(siteSettings?.welcome_title, siteSettings?.welcome_title_bn);
+  const heroContent = t(hero?.content, hero?.content_bn) || t(siteSettings?.welcome_subtitle, siteSettings?.welcome_subtitle_bn);
+  const hasHeroText = !!(heroTitle?.trim() || heroContent?.trim());
+  const categoryNames = ["All", ...(categories?.map((c: any) => t(c.name, c.name_bn)) || [])];
 
   const filteredCourses = (courses || []).filter((c: any) => {
-    const catName = c.course_categories?.name || "";
+    const catName = t(c.course_categories?.name, c.course_categories?.name_bn) || "";
     const matchCategory = selectedCategory === "All" || catName === selectedCategory;
-    const matchSearch = c.title.toLowerCase().includes(searchQuery.toLowerCase());
+    const courseTitle = t(c.title, c.title_bn);
+    const matchSearch = courseTitle.toLowerCase().includes(searchQuery.toLowerCase());
     return matchCategory && matchSearch;
   });
 
@@ -98,16 +104,16 @@ export default function LandingPage() {
               transition={{ duration: 0.6 }}
               className="max-w-2xl"
             >
-              <h1 className="font-display text-4xl md:text-6xl font-bold text-white mb-4 leading-tight">
-                {hero?.title || siteSettings?.welcome_title || "Welcome"}
+              <h1 className={`font-display text-4xl md:text-6xl font-bold text-white mb-4 leading-tight ${bn ? "font-bangla" : ""}`}>
+                {heroTitle || "Welcome"}
               </h1>
-              <p className="text-white/85 text-lg md:text-xl mb-8 leading-relaxed">
-                {hero?.content || siteSettings?.welcome_subtitle || ""}
+              <p className={`text-white/85 text-lg md:text-xl mb-8 leading-relaxed ${bn ? "font-bangla" : ""}`}>
+                {heroContent || ""}
               </p>
               {hero?.button_text && (
                 <Button size="lg" asChild className="text-base px-8">
                   <Link to={hero.button_path || "/register"}>
-                    {hero.button_text} <ArrowRight className="ml-2 h-5 w-5" />
+                    <span className={bn ? "font-bangla" : ""}>{t(hero.button_text, hero.button_text_bn)}</span> <ArrowRight className="ml-2 h-5 w-5" />
                   </Link>
                 </Button>
               )}
@@ -121,9 +127,11 @@ export default function LandingPage() {
         <section id="courses" className="section-padding">
           <div className="container mx-auto">
             <div className="text-center mb-10">
-              <h2 className="font-display text-3xl md:text-4xl font-bold mb-3">Our Courses</h2>
-              <p className="text-muted-foreground max-w-lg mx-auto">
-                Explore our diverse range of courses designed to prepare students for academic excellence.
+              <h2 className={`font-display text-3xl md:text-4xl font-bold mb-3 ${bn ? "font-bangla" : ""}`}>
+                {bn ? "আমাদের কোর্সসমূহ" : "Our Courses"}
+              </h2>
+              <p className={`text-muted-foreground max-w-lg mx-auto ${bn ? "font-bangla" : ""}`}>
+                {bn ? "শিক্ষার্থীদের একাডেমিক উৎকর্ষতার জন্য আমাদের বিভিন্ন কোর্স দেখুন।" : "Explore our diverse range of courses designed to prepare students for academic excellence."}
               </p>
             </div>
 
@@ -133,16 +141,16 @@ export default function LandingPage() {
                   <button
                     key={cat}
                     onClick={() => setSelectedCategory(cat)}
-                    className={`nav-pill ${selectedCategory === cat ? "nav-pill-active" : ""}`}
+                    className={`nav-pill ${selectedCategory === cat ? "nav-pill-active" : ""} ${bn ? "font-bangla" : ""}`}
                   >
-                    {cat}
+                    {cat === "All" ? (bn ? "সকল" : "All") : cat}
                   </button>
                 ))}
               </div>
               <div className="relative w-full sm:w-64 ml-auto">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search courses..."
+                  placeholder={bn ? "কোর্স খুঁজুন..." : "Search courses..."}
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                   className="pl-9"
@@ -165,24 +173,26 @@ export default function LandingPage() {
                     <Card className="card-hover h-full">
                       <div className="h-40 bg-gradient-to-br from-primary/20 to-accent/20 rounded-t-xl flex items-center justify-center overflow-hidden">
                         {course.image_url ? (
-                          <img src={course.image_url} alt={course.title} className="w-full h-full object-cover" />
+                          <img src={course.image_url} alt={t(course.title, course.title_bn)} className="w-full h-full object-cover" />
                         ) : (
                           <BookOpen className="h-12 w-12 text-primary/50" />
                         )}
                       </div>
                       <CardContent className="p-5">
                         <div className="flex items-center gap-2 mb-2">
-                          <Badge variant="secondary">{course.course_categories?.name || "General"}</Badge>
-                          {course.duration && <span className="text-xs text-muted-foreground">{course.duration}</span>}
+                          <Badge variant="secondary" className={bn ? "font-bangla" : ""}>
+                            {t(course.course_categories?.name, course.course_categories?.name_bn) || (bn ? "সাধারণ" : "General")}
+                          </Badge>
+                          {course.duration && <span className={`text-xs text-muted-foreground ${bn ? "font-bangla" : ""}`}>{t(course.duration, course.duration_bn)}</span>}
                         </div>
-                        <h3 className="font-semibold text-lg mb-1">{course.title}</h3>
-                        <p className="text-sm text-muted-foreground mb-3 line-clamp-2">{course.description}</p>
+                        <h3 className={`font-semibold text-lg mb-1 ${bn ? "font-bangla" : ""}`}>{t(course.title, course.title_bn)}</h3>
+                        <p className={`text-sm text-muted-foreground mb-3 line-clamp-2 ${bn ? "font-bangla" : ""}`}>{t(course.description, course.description_bn)}</p>
                         <div className="flex items-center justify-between">
-                          {course.instructor && <span className="text-sm text-muted-foreground">{course.instructor}</span>}
+                          {course.instructor && <span className={`text-sm text-muted-foreground ${bn ? "font-bangla" : ""}`}>{t(course.instructor, course.instructor_bn)}</span>}
                           {course.fee > 0 && <span className="font-semibold text-primary">৳{Number(course.fee).toLocaleString()}</span>}
                         </div>
                         <Button variant="outline" size="sm" className="w-full mt-3" asChild>
-                          <Link to={`/courses/${course.id}`}>View Details</Link>
+                          <Link to={`/courses/${course.id}`}>{bn ? "বিস্তারিত দেখুন" : "View Details"}</Link>
                         </Button>
                       </CardContent>
                     </Card>
@@ -191,7 +201,9 @@ export default function LandingPage() {
               </div>
             )}
             {!coursesLoading && filteredCourses.length === 0 && (
-              <p className="text-center text-muted-foreground py-12">No courses found.</p>
+              <p className={`text-center text-muted-foreground py-12 ${bn ? "font-bangla" : ""}`}>
+                {bn ? "কোনো কোর্স পাওয়া যায়নি।" : "No courses found."}
+              </p>
             )}
           </div>
         </section>
@@ -205,6 +217,8 @@ export default function LandingPage() {
 
 function TeamMessagesSection({ messages }: { messages: any[] }) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const { language, t } = useLanguage();
+  const bn = language === "bn";
   if (messages.length === 0) return null;
 
   const LINE_LIMIT = 5;
@@ -224,59 +238,62 @@ function TeamMessagesSection({ messages }: { messages: any[] }) {
   return (
     <section className="section-padding bg-card">
       <div className="container mx-auto">
-        <h2 className="font-display text-3xl md:text-4xl font-bold text-center mb-10">
-          Messages from Our Team
+        <h2 className={`font-display text-3xl md:text-4xl font-bold text-center mb-10 ${bn ? "font-bangla" : ""}`}>
+          {bn ? "আমাদের টিমের বার্তা" : "Messages from Our Team"}
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-          {messages.map((msg: any, i: number) => (
-            <motion.div
-              key={msg.id}
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
-            >
-              <Card className="card-hover text-center p-8">
-                <div className="mb-4 flex justify-center">
-                  <Avatar className="w-24 h-24 border-4 border-primary/20">
-                    {msg.image_url ? <AvatarImage src={msg.image_url} alt={msg.author_name} /> : null}
-                    <AvatarFallback className="text-2xl font-bold">
-                      {msg.author_name?.split(" ").map((n: string) => n[0]).join("").slice(0, 2)}
-                    </AvatarFallback>
-                  </Avatar>
-                </div>
-                <h3 className="font-semibold text-lg">{msg.author_name}</h3>
-                <p className="text-sm text-muted-foreground">
-                  {msg.role}{msg.pronouns ? ` · ${msg.pronouns}` : ""}
-                </p>
-                <h4 className="font-display text-lg font-medium mt-4 mb-2">{msg.title}</h4>
-                <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
-                  {isLong(msg.content) && !expanded[msg.id]
-                    ? getPreview(msg.content) + "..."
-                    : msg.content
-                  }
-                </p>
-                {isLong(msg.content) && (
-                  <div className="mt-3">
-                    {expanded[msg.id] ? (
-                      <Button variant="ghost" size="sm" onClick={() => setExpanded(p => ({ ...p, [msg.id]: false }))}>
-                        Show Less
-                      </Button>
-                    ) : (
-                      <div className="flex gap-2 justify-center">
-                        <Button variant="ghost" size="sm" onClick={() => setExpanded(p => ({ ...p, [msg.id]: true }))}>
-                          See More
-                        </Button>
-                        <Button variant="outline" size="sm" asChild>
-                          <Link to="/team-messages">Read Full Message</Link>
-                        </Button>
-                      </div>
-                    )}
+          {messages.map((msg: any, i: number) => {
+            const msgContent = t(msg.content, msg.content_bn);
+            return (
+              <motion.div
+                key={msg.id}
+                initial={{ opacity: 0, scale: 0.95 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+              >
+                <Card className="card-hover text-center p-8">
+                  <div className="mb-4 flex justify-center">
+                    <Avatar className="w-24 h-24 border-4 border-primary/20">
+                      {msg.image_url ? <AvatarImage src={msg.image_url} alt={t(msg.author_name, msg.author_name_bn)} /> : null}
+                      <AvatarFallback className="text-2xl font-bold">
+                        {msg.author_name?.split(" ").map((n: string) => n[0]).join("").slice(0, 2)}
+                      </AvatarFallback>
+                    </Avatar>
                   </div>
-                )}
-              </Card>
-            </motion.div>
-          ))}
+                  <h3 className={`font-semibold text-lg ${bn ? "font-bangla" : ""}`}>{t(msg.author_name, msg.author_name_bn)}</h3>
+                  <p className={`text-sm text-muted-foreground ${bn ? "font-bangla" : ""}`}>
+                    {t(msg.role, msg.role_bn)}{msg.pronouns ? ` · ${msg.pronouns}` : ""}
+                  </p>
+                  <h4 className={`font-display text-lg font-medium mt-4 mb-2 ${bn ? "font-bangla" : ""}`}>{t(msg.title, msg.title_bn)}</h4>
+                  <p className={`text-sm text-muted-foreground leading-relaxed whitespace-pre-line ${bn ? "font-bangla" : ""}`}>
+                    {isLong(msgContent) && !expanded[msg.id]
+                      ? getPreview(msgContent) + "..."
+                      : msgContent
+                    }
+                  </p>
+                  {isLong(msgContent) && (
+                    <div className="mt-3">
+                      {expanded[msg.id] ? (
+                        <Button variant="ghost" size="sm" onClick={() => setExpanded(p => ({ ...p, [msg.id]: false }))}>
+                          {bn ? "কম দেখুন" : "Show Less"}
+                        </Button>
+                      ) : (
+                        <div className="flex gap-2 justify-center">
+                          <Button variant="ghost" size="sm" onClick={() => setExpanded(p => ({ ...p, [msg.id]: true }))}>
+                            {bn ? "আরও দেখুন" : "See More"}
+                          </Button>
+                          <Button variant="outline" size="sm" asChild>
+                            <Link to="/team-messages">{bn ? "পুরো বার্তা পড়ুন" : "Read Full Message"}</Link>
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </Card>
+              </motion.div>
+            );
+          })}
         </div>
       </div>
     </section>
