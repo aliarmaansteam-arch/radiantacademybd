@@ -106,17 +106,23 @@ const DEFAULT_CONTENT: AuthPageContent = {
 
 export { DEFAULT_FONTS, DEFAULT_CONTENT };
 
+// Helper to query the table bypassing strict typing
+async function queryAuthSettings(status: string) {
+  const { data, error } = await (supabase as any)
+    .from("auth_page_settings")
+    .select("*")
+    .eq("status", status)
+    .order("version", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return { data, error };
+}
+
 export function useAuthPageSettings() {
   return useQuery({
     queryKey: ["auth_page_settings_published"],
     queryFn: async (): Promise<AuthPageSettings> => {
-      const { data, error } = await supabase
-        .from("auth_page_settings" as any)
-        .select("*")
-        .eq("status", "published")
-        .order("version", { ascending: false })
-        .limit(1)
-        .maybeSingle();
+      const { data, error } = await queryAuthSettings("published");
 
       if (error || !data) {
         return {
@@ -131,13 +137,13 @@ export function useAuthPageSettings() {
       }
 
       return {
-        id: data.id as string,
-        status: data.status as string,
-        fonts: { ...DEFAULT_FONTS, ...(data.fonts as any) },
-        content: { ...DEFAULT_CONTENT, ...(data.content as any) },
-        version: data.version as number,
-        published_at: data.published_at as string | null,
-        updated_at: data.updated_at as string,
+        id: data.id,
+        status: data.status,
+        fonts: { ...DEFAULT_FONTS, ...data.fonts },
+        content: { ...DEFAULT_CONTENT, ...data.content },
+        version: data.version,
+        published_at: data.published_at,
+        updated_at: data.updated_at,
       };
     },
     staleTime: 2 * 60 * 1000,

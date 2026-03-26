@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -14,9 +14,10 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Loader2, Save, Send, RotateCcw, Eye, History, AlertTriangle } from "lucide-react";
-import { motion } from "framer-motion";
+import { Loader2, Save, Send, RotateCcw, Eye, History } from "lucide-react";
 import { format } from "date-fns";
+
+const db = supabase as any;
 
 const FONT_OPTIONS = [
   "Inter", "Playfair Display", "Roboto", "Open Sans", "Lato", "Montserrat",
@@ -31,7 +32,6 @@ const WEIGHT_OPTIONS = ["300", "400", "500", "600", "700", "800"];
 const SIZE_OPTIONS = ["12px", "13px", "14px", "15px", "16px", "18px"];
 const LINE_HEIGHT_OPTIONS = ["1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "2.0"];
 
-// Content field definitions for the editor
 const LOGIN_FIELDS = [
   { key: "login_title", label: "Page Title" },
   { key: "login_subtitle", label: "Page Subtitle" },
@@ -90,51 +90,33 @@ export default function AdminAuthPage() {
   const [previewPage, setPreviewPage] = useState<"login" | "register">("login");
   const [activeTab, setActiveTab] = useState("content");
 
-  // Fetch current draft or published
   const { data: settings, isLoading } = useQuery({
     queryKey: ["admin_auth_page_settings"],
     queryFn: async () => {
-      // Try draft first, fall back to published
-      const { data: draft } = await supabase
-        .from("auth_page_settings" as any)
-        .select("*")
-        .eq("status", "draft")
-        .order("version", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
+      const { data: draft } = await db
+        .from("auth_page_settings").select("*").eq("status", "draft")
+        .order("version", { ascending: false }).limit(1).maybeSingle();
       if (draft) return draft;
-
-      const { data: published } = await supabase
-        .from("auth_page_settings" as any)
-        .select("*")
-        .eq("status", "published")
-        .order("version", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
+      const { data: published } = await db
+        .from("auth_page_settings").select("*").eq("status", "published")
+        .order("version", { ascending: false }).limit(1).maybeSingle();
       return published;
     },
   });
 
-  // Fetch audit log
   const { data: auditLog } = useQuery({
     queryKey: ["auth_page_audit_log"],
     queryFn: async () => {
-      const { data } = await supabase
-        .from("auth_page_audit_log" as any)
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(20);
+      const { data } = await db.from("auth_page_audit_log").select("*")
+        .order("created_at", { ascending: false }).limit(20);
       return (data || []) as any[];
     },
   });
 
-  // Load settings into state
   useEffect(() => {
     if (settings) {
-      setFonts({ ...DEFAULT_FONTS, ...(settings.fonts as any) });
-      setContent({ ...DEFAULT_CONTENT, ...(settings.content as any) });
+      setFonts({ ...DEFAULT_FONTS, ...(settings.fonts || {}) });
+      setContent({ ...DEFAULT_CONTENT, ...(settings.content || {}) });
       setDirty(false);
     }
   }, [settings]);
@@ -150,26 +132,18 @@ export default function AdminAuthPage() {
     setDirty(true);
   };
 
-  // Save draft
   const saveDraft = useMutation({
     mutationFn: async () => {
-      const currentVersion = (settings?.version as number) || 1;
-      // Upsert draft
-      const existingDraft = await supabase
-        .from("auth_page_settings" as any)
-        .select("id")
-        .eq("status", "draft")
-        .maybeSingle();
-
-      if (existingDraft.data) {
-        await supabase.from("auth_page_settings" as any).update({
+      const currentVersion = settings?.version || 1;
+      const { data: existingDraft } = await db.from("auth_page_settings").select("id").eq("status", "draft").maybeSingle();
+      if (existingDraft) {
+        await db.from("auth_page_settings").update({
           fonts, content, updated_at: new Date().toISOString(), updated_by: user?.id,
-        } as any).eq("id", (existingDraft.data as any).id);
+        }).eq("id", existingDraft.id);
       } else {
-        await supabase.from("auth_page_settings" as any).insert({
-          status: "draft", fonts, content, version: currentVersion + 1,
-          updated_by: user?.id,
-        } as any);
+        await db.from("auth_page_settings").insert({
+          status: "draft", fonts, content, version: currentVersion + 1, updated_by: user?.id,
+        });
       }
     },
     onSuccess: () => {
@@ -180,51 +154,34 @@ export default function AdminAuthPage() {
     onError: (e: any) => toast({ title: "Save Failed", description: e.message, variant: "destructive" }),
   });
 
-  // Publish
   const publish = useMutation({
     mutationFn: async () => {
-      // Mark all existing published as draft (archive)
-      await supabase.from("auth_page_settings" as any)
-        .update({ status: "draft" } as any)
-        .eq("status", "published");
+      // Archive current published
+      await db.from("auth_page_settings").update({ status: "draft" }).eq("status", "published");
 
-      // Find draft or create new
-      const { data: draft } = await supabase
-        .from("auth_page_settings" as any)
-        .select("id, version")
-        .eq("status", "draft")
-        .order("version", { ascending: false })
-        .limit(1)
-        .maybeSingle();
+      const { data: draft } = await db.from("auth_page_settings").select("id, version")
+        .eq("status", "draft").order("version", { ascending: false }).limit(1).maybeSingle();
 
-      const newVersion = ((draft?.version as number) || (settings?.version as number) || 0) + 1;
+      const newVersion = (draft?.version || settings?.version || 0) + 1;
 
       if (draft) {
-        await supabase.from("auth_page_settings" as any).update({
+        await db.from("auth_page_settings").update({
           status: "published", fonts, content,
-          published_at: new Date().toISOString(),
-          published_by: user?.id,
-          updated_by: user?.id,
-          updated_at: new Date().toISOString(),
-          version: newVersion,
-        } as any).eq("id", (draft as any).id);
+          published_at: new Date().toISOString(), published_by: user?.id,
+          updated_by: user?.id, updated_at: new Date().toISOString(), version: newVersion,
+        }).eq("id", draft.id);
       } else {
-        await supabase.from("auth_page_settings" as any).insert({
+        await db.from("auth_page_settings").insert({
           status: "published", fonts, content,
-          published_at: new Date().toISOString(),
-          published_by: user?.id,
-          updated_by: user?.id,
-          version: newVersion,
-        } as any);
+          published_at: new Date().toISOString(), published_by: user?.id,
+          updated_by: user?.id, version: newVersion,
+        });
       }
 
-      // Audit log
-      await supabase.from("auth_page_audit_log" as any).insert({
-        user_id: user?.id,
-        action: "publish",
-        diff_summary: `Published version ${newVersion}`,
-        version: newVersion,
-      } as any);
+      await db.from("auth_page_audit_log").insert({
+        user_id: user?.id, action: "publish",
+        diff_summary: `Published version ${newVersion}`, version: newVersion,
+      });
     },
     onSuccess: () => {
       toast({ title: "Published!", description: "Changes are now live." });
@@ -236,18 +193,13 @@ export default function AdminAuthPage() {
     onError: (e: any) => toast({ title: "Publish Failed", description: e.message, variant: "destructive" }),
   });
 
-  // Rollback to last published
   const rollback = useMutation({
     mutationFn: async () => {
-      // Delete all drafts
-      await supabase.from("auth_page_settings" as any).delete().eq("status", "draft");
-
-      await supabase.from("auth_page_audit_log" as any).insert({
-        user_id: user?.id,
-        action: "rollback",
-        diff_summary: "Rolled back to last published version",
-        version: (settings?.version as number) || 1,
-      } as any);
+      await db.from("auth_page_settings").delete().eq("status", "draft");
+      await db.from("auth_page_audit_log").insert({
+        user_id: user?.id, action: "rollback",
+        diff_summary: "Rolled back to last published version", version: settings?.version || 1,
+      });
     },
     onSuccess: () => {
       toast({ title: "Rolled Back", description: "Reverted to last published version." });
@@ -297,142 +249,60 @@ export default function AdminAuthPage() {
           <TabsTrigger value="history"><History className="h-4 w-4 mr-1" /> History</TabsTrigger>
         </TabsList>
 
-        {/* Content Tab */}
         <TabsContent value="content" className="space-y-6 mt-4">
           <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Brand</CardTitle>
-            </CardHeader>
+            <CardHeader><CardTitle className="text-lg">Brand</CardTitle></CardHeader>
             <CardContent className="space-y-3">
-              {BRAND_FIELDS.map(f => (
-                <ContentFieldRow key={f.key} field={f} content={content} onChange={updateContent} />
-              ))}
+              {BRAND_FIELDS.map(f => <ContentFieldRow key={f.key} field={f} content={content} onChange={updateContent} />)}
             </CardContent>
           </Card>
-
           <Card>
             <CardHeader>
               <CardTitle className="text-lg">Sign In Page</CardTitle>
               <CardDescription>All text shown on the login page</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              {LOGIN_FIELDS.map(f => (
-                <ContentFieldRow key={f.key} field={f} content={content} onChange={updateContent} />
-              ))}
+              {LOGIN_FIELDS.map(f => <ContentFieldRow key={f.key} field={f} content={content} onChange={updateContent} />)}
             </CardContent>
           </Card>
-
           <Card>
             <CardHeader>
               <CardTitle className="text-lg">Sign Up Page</CardTitle>
               <CardDescription>All text shown on the registration page</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              {REGISTER_FIELDS.map(f => (
-                <ContentFieldRow key={f.key} field={f} content={content} onChange={updateContent} />
-              ))}
+              {REGISTER_FIELDS.map(f => <ContentFieldRow key={f.key} field={f} content={content} onChange={updateContent} />)}
             </CardContent>
           </Card>
         </TabsContent>
 
-        {/* Fonts Tab */}
         <TabsContent value="fonts" className="space-y-6 mt-4">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">English Font</CardTitle>
-              </CardHeader>
+              <CardHeader><CardTitle className="text-lg">English Font</CardTitle></CardHeader>
               <CardContent className="space-y-4">
-                <div>
-                  <Label>Font Family</Label>
-                  <Select value={fonts.en_family} onValueChange={v => updateFont("en_family", v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {FONT_OPTIONS.map(f => <SelectItem key={f} value={f}>{f}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label>Font Weight</Label>
-                  <Select value={fonts.en_weight} onValueChange={v => updateFont("en_weight", v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {WEIGHT_OPTIONS.map(w => <SelectItem key={w} value={w}>{w}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label>Base Size</Label>
-                  <Select value={fonts.en_size} onValueChange={v => updateFont("en_size", v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {SIZE_OPTIONS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label>Line Height</Label>
-                  <Select value={fonts.en_line_height} onValueChange={v => updateFont("en_line_height", v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {LINE_HEIGHT_OPTIONS.map(l => <SelectItem key={l} value={l}>{l}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
+                <FontSelector label="Font Family" value={fonts.en_family} options={FONT_OPTIONS} onChange={v => updateFont("en_family", v)} />
+                <FontSelector label="Weight" value={fonts.en_weight} options={WEIGHT_OPTIONS} onChange={v => updateFont("en_weight", v)} />
+                <FontSelector label="Size" value={fonts.en_size} options={SIZE_OPTIONS} onChange={v => updateFont("en_size", v)} />
+                <FontSelector label="Line Height" value={fonts.en_line_height} options={LINE_HEIGHT_OPTIONS} onChange={v => updateFont("en_line_height", v)} />
                 <div className="p-4 rounded-lg bg-muted" style={{ fontFamily: fonts.en_family, fontWeight: Number(fonts.en_weight), fontSize: fonts.en_size, lineHeight: fonts.en_line_height }}>
                   Sample: The quick brown fox jumps over the lazy dog.
                 </div>
               </CardContent>
             </Card>
-
             <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Bangla Font</CardTitle>
-              </CardHeader>
+              <CardHeader><CardTitle className="text-lg">Bangla Font</CardTitle></CardHeader>
               <CardContent className="space-y-4">
-                <div>
-                  <Label>Font Family</Label>
-                  <Select value={fonts.bn_family} onValueChange={v => updateFont("bn_family", v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {BN_FONT_OPTIONS.map(f => <SelectItem key={f} value={f}>{f}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label>Font Weight</Label>
-                  <Select value={fonts.bn_weight} onValueChange={v => updateFont("bn_weight", v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {WEIGHT_OPTIONS.map(w => <SelectItem key={w} value={w}>{w}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label>Base Size</Label>
-                  <Select value={fonts.bn_size} onValueChange={v => updateFont("bn_size", v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {SIZE_OPTIONS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label>Line Height</Label>
-                  <Select value={fonts.bn_line_height} onValueChange={v => updateFont("bn_line_height", v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {LINE_HEIGHT_OPTIONS.map(l => <SelectItem key={l} value={l}>{l}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
+                <FontSelector label="Font Family" value={fonts.bn_family} options={BN_FONT_OPTIONS} onChange={v => updateFont("bn_family", v)} />
+                <FontSelector label="Weight" value={fonts.bn_weight} options={WEIGHT_OPTIONS} onChange={v => updateFont("bn_weight", v)} />
+                <FontSelector label="Size" value={fonts.bn_size} options={SIZE_OPTIONS} onChange={v => updateFont("bn_size", v)} />
+                <FontSelector label="Line Height" value={fonts.bn_line_height} options={LINE_HEIGHT_OPTIONS} onChange={v => updateFont("bn_line_height", v)} />
                 <div className="p-4 rounded-lg bg-muted font-bangla" style={{ fontFamily: `"${fonts.bn_family}", "Playfair Display", Georgia, serif`, fontWeight: Number(fonts.bn_weight), fontSize: fonts.bn_size, lineHeight: fonts.bn_line_height }}>
                   নমুনা: দ্রুত বাদামী শেয়াল অলস কুকুরের উপর দিয়ে লাফিয়ে যায়।
                 </div>
               </CardContent>
             </Card>
           </div>
-
           <Card>
             <CardContent className="p-4 flex items-center justify-between">
               <div>
@@ -444,19 +314,17 @@ export default function AdminAuthPage() {
           </Card>
         </TabsContent>
 
-        {/* Preview Tab */}
         <TabsContent value="preview" className="mt-4">
-          <div className="flex gap-2 mb-4">
+          <div className="flex gap-2 mb-4 flex-wrap">
             <Button variant={previewLang === "en" ? "default" : "outline"} size="sm" onClick={() => setPreviewLang("en")}>English</Button>
             <Button variant={previewLang === "bn" ? "default" : "outline"} size="sm" onClick={() => setPreviewLang("bn")}>বাংলা</Button>
-            <Separator orientation="vertical" className="h-8" />
+            <Separator orientation="vertical" className="h-8 hidden sm:block" />
             <Button variant={previewPage === "login" ? "default" : "outline"} size="sm" onClick={() => setPreviewPage("login")}>Sign In</Button>
             <Button variant={previewPage === "register" ? "default" : "outline"} size="sm" onClick={() => setPreviewPage("register")}>Sign Up</Button>
           </div>
-
           <Card className="overflow-hidden">
             <CardContent className="p-0">
-              <div className="bg-gradient-to-br from-primary/5 to-accent/5 p-8 flex justify-center min-h-[500px]"
+              <div className="bg-gradient-to-br from-primary/5 to-accent/5 p-4 sm:p-8 flex justify-center min-h-[500px]"
                 style={{
                   fontFamily: previewLang === "bn"
                     ? `"${fonts.bn_family}", "Playfair Display", Georgia, serif`
@@ -471,11 +339,7 @@ export default function AdminAuthPage() {
                     <span className="font-display text-2xl font-bold">{t("brand_name")}</span>
                   </div>
                   <div className="bg-card rounded-xl border p-6 shadow-sm">
-                    {previewPage === "login" ? (
-                      <LoginPreview t={t} />
-                    ) : (
-                      <RegisterPreview t={t} />
-                    )}
+                    {previewPage === "login" ? <LoginPreview t={t} /> : <RegisterPreview t={t} />}
                   </div>
                 </div>
               </div>
@@ -483,12 +347,9 @@ export default function AdminAuthPage() {
           </Card>
         </TabsContent>
 
-        {/* History Tab */}
         <TabsContent value="history" className="mt-4">
           <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Change History</CardTitle>
-            </CardHeader>
+            <CardHeader><CardTitle className="text-lg">Change History</CardTitle></CardHeader>
             <CardContent>
               {!auditLog?.length ? (
                 <p className="text-sm text-muted-foreground">No changes recorded yet.</p>
@@ -497,7 +358,7 @@ export default function AdminAuthPage() {
                   <div className="space-y-3">
                     {auditLog.map((log: any) => (
                       <div key={log.id} className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
-                        <History className="h-4 w-4 mt-0.5 text-muted-foreground" />
+                        <History className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
                         <div>
                           <p className="text-sm font-medium">{log.action} — v{log.version}</p>
                           <p className="text-xs text-muted-foreground">{log.diff_summary}</p>
@@ -516,46 +377,43 @@ export default function AdminAuthPage() {
   );
 }
 
-// Bilingual content field row
+function FontSelector({ label, value, options, onChange }: {
+  label: string; value: string; options: string[]; onChange: (v: string) => void;
+}) {
+  return (
+    <div>
+      <Label>{label}</Label>
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger><SelectValue /></SelectTrigger>
+        <SelectContent>
+          {options.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
 function ContentFieldRow({ field, content, onChange }: {
-  field: { key: string; label: string };
-  content: AuthPageContent;
-  onChange: (key: string, value: string) => void;
+  field: { key: string; label: string }; content: AuthPageContent; onChange: (key: string, value: string) => void;
 }) {
   const enVal = content[field.key] || "";
   const bnVal = content[`${field.key}_bn`] || "";
-
   return (
     <div className="space-y-1">
       <Label className="text-xs font-medium">{field.label}</Label>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <div>
-          <Input
-            value={enVal}
-            onChange={e => onChange(field.key, e.target.value)}
-            placeholder={`${field.label} (English)`}
-            maxLength={MAX_FIELD_LENGTH}
-          />
+          <Input value={enVal} onChange={e => onChange(field.key, e.target.value)} placeholder={`${field.label} (English)`} maxLength={MAX_FIELD_LENGTH} />
           <div className="flex justify-between mt-0.5">
             <span className="text-[10px] text-muted-foreground">English</span>
-            <span className={`text-[10px] ${enVal.length > MAX_FIELD_LENGTH * 0.9 ? "text-destructive" : "text-muted-foreground"}`}>
-              {enVal.length}/{MAX_FIELD_LENGTH}
-            </span>
+            <span className={`text-[10px] ${enVal.length > MAX_FIELD_LENGTH * 0.9 ? "text-destructive" : "text-muted-foreground"}`}>{enVal.length}/{MAX_FIELD_LENGTH}</span>
           </div>
         </div>
         <div>
-          <Input
-            value={bnVal}
-            onChange={e => onChange(`${field.key}_bn`, e.target.value)}
-            placeholder={`${field.label} (বাংলা)`}
-            className="font-bangla"
-            maxLength={MAX_FIELD_LENGTH}
-          />
+          <Input value={bnVal} onChange={e => onChange(`${field.key}_bn`, e.target.value)} placeholder={`${field.label} (বাংলা)`} className="font-bangla" maxLength={MAX_FIELD_LENGTH} />
           <div className="flex justify-between mt-0.5">
             <span className="text-[10px] text-muted-foreground font-bangla">বাংলা</span>
-            <span className={`text-[10px] ${bnVal.length > MAX_FIELD_LENGTH * 0.9 ? "text-destructive" : "text-muted-foreground"}`}>
-              {bnVal.length}/{MAX_FIELD_LENGTH}
-            </span>
+            <span className={`text-[10px] ${bnVal.length > MAX_FIELD_LENGTH * 0.9 ? "text-destructive" : "text-muted-foreground"}`}>{bnVal.length}/{MAX_FIELD_LENGTH}</span>
           </div>
         </div>
       </div>
@@ -563,7 +421,6 @@ function ContentFieldRow({ field, content, onChange }: {
   );
 }
 
-// Preview components
 function LoginPreview({ t }: { t: (key: string) => string }) {
   return (
     <>
@@ -576,24 +433,10 @@ function LoginPreview({ t }: { t: (key: string) => string }) {
         <div className="flex-1 text-center py-1.5 text-xs rounded-md text-muted-foreground">{t("login_tab_student_id")}</div>
       </div>
       <div className="space-y-3">
-        <div>
-          <label className="text-sm font-medium">{t("login_email_label")}</label>
-          <div className="mt-1 h-9 rounded-md border bg-background px-3 flex items-center text-sm text-muted-foreground">
-            {t("login_email_placeholder")}
-          </div>
-        </div>
-        <div>
-          <label className="text-sm font-medium">{t("login_password_label")}</label>
-          <div className="mt-1 h-9 rounded-md border bg-background px-3 flex items-center text-sm text-muted-foreground">
-            {t("login_password_placeholder")}
-          </div>
-        </div>
-        <div className="h-[78px] rounded-md border bg-muted/30 flex items-center justify-center text-xs text-muted-foreground">
-          hCaptcha widget
-        </div>
-        <div className="h-9 rounded-md bg-primary flex items-center justify-center text-sm font-medium text-primary-foreground">
-          {t("login_button")}
-        </div>
+        <PreviewField label={t("login_email_label")} placeholder={t("login_email_placeholder")} />
+        <PreviewField label={t("login_password_label")} placeholder={t("login_password_placeholder")} />
+        <div className="h-[78px] rounded-md border bg-muted/30 flex items-center justify-center text-xs text-muted-foreground">hCaptcha</div>
+        <PreviewButton label={t("login_button")} />
       </div>
       <p className="text-center text-xs text-muted-foreground mt-4">
         {t("login_no_account")} <span className="text-primary font-medium">{t("login_register_link")}</span>
@@ -610,34 +453,30 @@ function RegisterPreview({ t }: { t: (key: string) => string }) {
         <p className="text-sm text-muted-foreground">{t("register_subtitle")}</p>
       </div>
       <div className="space-y-3">
-        <div>
-          <label className="text-sm font-medium">{t("register_name_label")}</label>
-          <div className="mt-1 h-9 rounded-md border bg-background px-3 flex items-center text-sm text-muted-foreground">
-            {t("register_name_placeholder")}
-          </div>
-        </div>
-        <div>
-          <label className="text-sm font-medium">{t("register_email_label")}</label>
-          <div className="mt-1 h-9 rounded-md border bg-background px-3 flex items-center text-sm text-muted-foreground">
-            {t("register_email_placeholder")}
-          </div>
-        </div>
-        <div>
-          <label className="text-sm font-medium">{t("register_password_label")}</label>
-          <div className="mt-1 h-9 rounded-md border bg-background px-3 flex items-center text-sm text-muted-foreground">
-            {t("register_password_placeholder")}
-          </div>
-        </div>
-        <div className="h-[78px] rounded-md border bg-muted/30 flex items-center justify-center text-xs text-muted-foreground">
-          hCaptcha widget
-        </div>
-        <div className="h-9 rounded-md bg-primary flex items-center justify-center text-sm font-medium text-primary-foreground">
-          {t("register_button")}
-        </div>
+        <PreviewField label={t("register_name_label")} placeholder={t("register_name_placeholder")} />
+        <PreviewField label={t("register_email_label")} placeholder={t("register_email_placeholder")} />
+        <PreviewField label={t("register_password_label")} placeholder={t("register_password_placeholder")} />
+        <div className="h-[78px] rounded-md border bg-muted/30 flex items-center justify-center text-xs text-muted-foreground">hCaptcha</div>
+        <PreviewButton label={t("register_button")} />
       </div>
       <p className="text-center text-xs text-muted-foreground mt-4">
         {t("register_has_account")} <span className="text-primary font-medium">{t("register_login_link")}</span>
       </p>
     </>
+  );
+}
+
+function PreviewField({ label, placeholder }: { label: string; placeholder: string }) {
+  return (
+    <div>
+      <label className="text-sm font-medium">{label}</label>
+      <div className="mt-1 h-9 rounded-md border bg-background px-3 flex items-center text-sm text-muted-foreground overflow-hidden text-ellipsis whitespace-nowrap">{placeholder}</div>
+    </div>
+  );
+}
+
+function PreviewButton({ label }: { label: string }) {
+  return (
+    <div className="h-9 rounded-md bg-primary flex items-center justify-center text-sm font-medium text-primary-foreground">{label}</div>
   );
 }
