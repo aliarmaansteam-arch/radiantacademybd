@@ -32,6 +32,7 @@ export function Header() {
   });
 
   const visibleLinks = (navLinks || []).filter((l: any) => l.is_visible);
+  const banglaEnabled = (siteSettings as any)?.bangla_enabled ?? true;
 
   const handleSignOut = async () => {
     await signOut();
@@ -68,7 +69,7 @@ export function Header() {
          </nav>
 
          <div className="hidden md:flex items-center gap-2">
-           <LanguageToggle />
+           {banglaEnabled && <LanguageToggle />}
            <ThemeToggle />
           {user ? (
             <>
@@ -96,7 +97,7 @@ export function Header() {
         </div>
 
          <div className="flex md:hidden items-center gap-2">
-           <LanguageToggle />
+           {banglaEnabled && <LanguageToggle />}
            <ThemeToggle />
           <Button variant="ghost" size="icon" onClick={() => setMobileOpen(!mobileOpen)}>
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
