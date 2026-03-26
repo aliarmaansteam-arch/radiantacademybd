@@ -148,7 +148,7 @@ export default function DynamicPage() {
                 <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                     {(block.images || []).filter(Boolean).map((img, idx) => (
-                      <img key={idx} src={img} alt="" className="w-full rounded-lg aspect-square object-cover" />
+                      <img key={idx} src={img} alt="" className="w-full rounded-lg aspect-square object-contain bg-muted" loading="lazy" sizes="(max-width: 768px) 50vw, 33vw" />
                     ))}
                   </div>
                 </div>
