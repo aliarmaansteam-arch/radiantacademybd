@@ -114,7 +114,7 @@ export default function AdminStaticPages() {
 
   const openEdit = (item: any) => {
     setEditing(item);
-    setForm({ title: item.title, slug: item.slug, is_published: item.is_published });
+    setForm({ title: item.title, slug: item.slug, is_published: item.is_published, title_bn: item.title_bn || "" } as any);
     setBlocks(parseContent(item.content));
     setOpen(true);
   };
