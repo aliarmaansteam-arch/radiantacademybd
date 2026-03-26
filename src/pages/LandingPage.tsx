@@ -171,7 +171,7 @@ export default function LandingPage() {
             {coursesLoading ? (
               <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
             ) : (
-              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
                 {filteredCourses.map((course: any, i: number) => (
                   <motion.div
                     key={course.id}
@@ -237,7 +237,8 @@ function TeamMessagesSection({ messages, siteSettings }: { messages: any[]; site
   const h2FontSize = sizeMap[siteSettings?.h2_size || "3xl"] || "1.875rem";
   if (messages.length === 0) return null;
 
-  const LINE_LIMIT = 5;
+  const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
+  const LINE_LIMIT = isMobile ? 3 : 5;
 
   const isLong = (content: string) => {
     if (!content) return false;
@@ -247,7 +248,7 @@ function TeamMessagesSection({ messages, siteSettings }: { messages: any[]; site
   const getPreview = (content: string) => {
     const lines = content.split("\n");
     if (lines.length > LINE_LIMIT) return lines.slice(0, LINE_LIMIT).join("\n");
-    if (content.length > 300) return content.slice(0, 300);
+    if (content.length > (isMobile ? 150 : 300)) return content.slice(0, isMobile ? 150 : 300);
     return content;
   };
 
@@ -257,7 +258,7 @@ function TeamMessagesSection({ messages, siteSettings }: { messages: any[]; site
         <h2 style={{ fontSize: h2FontSize }} className={`font-display font-bold text-center mb-10 ${bn ? "font-bangla" : ""}`}>
           {t(siteSettings?.team_heading || "Messages from Our Team", siteSettings?.team_heading_bn || "আমাদের টিমের বার্তা")}
         </h2>
-        <div className="grid grid-cols-2 gap-3 sm:gap-6 md:gap-8 max-w-4xl mx-auto">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-6 md:gap-8 max-w-4xl mx-auto">
           {messages.map((msg: any, i: number) => {
             const msgContent = t(msg.content, msg.content_bn);
             return (
