@@ -1,4 +1,5 @@
 import { lazy, Suspense } from "react";
+import { useDynamicFontSize } from "@/hooks/useDynamicFontSize";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -88,9 +89,15 @@ function PageLoader() {
   );
 }
 
+function FontSizeInjector() {
+  useDynamicFontSize();
+  return null;
+}
+
 const App = () => (
   <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
     <QueryClientProvider client={queryClient}>
+      <FontSizeInjector />
       <TooltipProvider>
         <Toaster />
         <Sonner />

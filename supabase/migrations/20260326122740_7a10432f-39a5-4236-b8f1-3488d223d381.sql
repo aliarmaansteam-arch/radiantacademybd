@@ -1,0 +1,1 @@
+ALTER TABLE public.site_settings ADD COLUMN IF NOT EXISTS font_size_en text DEFAULT '18px', ADD COLUMN IF NOT EXISTS font_size_bn text DEFAULT '20px';
