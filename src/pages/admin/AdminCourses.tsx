@@ -14,8 +14,13 @@ import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ImageUpload } from "@/components/ui/image-upload";
+import { BilingualInput } from "@/components/BilingualInput";
 
-const empty = { title: "", description: "", category_id: "", image_url: "", instructor: "", duration: "", fee: 0, is_published: true };
+const empty = {
+  title: "", title_bn: "", description: "", description_bn: "", category_id: "",
+  image_url: "", instructor: "", instructor_bn: "", duration: "", duration_bn: "",
+  fee: 0, is_published: true,
+};
 
 export default function AdminCourses() {
   const { toast } = useToast();
@@ -37,8 +42,8 @@ export default function AdminCourses() {
   const save = useMutation({
     mutationFn: async () => {
       const payload = { ...form, fee: form.fee, category_id: form.category_id || null, updated_at: new Date().toISOString() };
-      if (editing) { const { error } = await supabase.from("courses").update(payload).eq("id", editing.id); if (error) throw error; }
-      else { const { error } = await supabase.from("courses").insert(payload); if (error) throw error; }
+      if (editing) { const { error } = await supabase.from("courses").update(payload as any).eq("id", editing.id); if (error) throw error; }
+      else { const { error } = await supabase.from("courses").insert(payload as any); if (error) throw error; }
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin_courses"] }); qc.invalidateQueries({ queryKey: ["courses"] }); setOpen(false); toast({ title: "Saved" }); },
     onError: (e: any) => toast({ title: "Error", description: e.message, variant: "destructive" }),
@@ -50,7 +55,19 @@ export default function AdminCourses() {
   });
 
   const openNew = () => { setEditing(null); setForm(empty); setOpen(true); };
-  const openEdit = (item: any) => { setEditing(item); setForm({ title: item.title, description: item.description || "", category_id: item.category_id || "", image_url: item.image_url || "", instructor: item.instructor || "", duration: item.duration || "", fee: Number(item.fee), is_published: item.is_published }); setOpen(true); };
+  const openEdit = (item: any) => {
+    setEditing(item);
+    setForm({
+      title: item.title, title_bn: item.title_bn || "",
+      description: item.description || "", description_bn: item.description_bn || "",
+      category_id: item.category_id || "",
+      image_url: item.image_url || "",
+      instructor: item.instructor || "", instructor_bn: item.instructor_bn || "",
+      duration: item.duration || "", duration_bn: item.duration_bn || "",
+      fee: Number(item.fee), is_published: item.is_published,
+    });
+    setOpen(true);
+  };
 
   if (isLoading) return <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
 
@@ -81,21 +98,19 @@ export default function AdminCourses() {
       </CardContent></Card>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>{editing ? "Edit" : "Add"} Course</DialogTitle></DialogHeader>
           <form onSubmit={e => { e.preventDefault(); save.mutate(); }} className="space-y-4">
-            <div><Label>Title</Label><Input value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))} required /></div>
-            <div><Label>Description</Label><Textarea value={form.description} onChange={e => setForm(p => ({ ...p, description: e.target.value }))} rows={3} /></div>
+            <BilingualInput label="Title" value={form.title} valueBn={form.title_bn} onChange={v => setForm(p => ({ ...p, title: v }))} onChangeBn={v => setForm(p => ({ ...p, title_bn: v }))} required />
+            <BilingualInput label="Description" value={form.description} valueBn={form.description_bn} onChange={v => setForm(p => ({ ...p, description: v }))} onChangeBn={v => setForm(p => ({ ...p, description_bn: v }))} type="textarea" />
             <div><Label>Category</Label>
               <Select value={form.category_id} onValueChange={v => setForm(p => ({ ...p, category_id: v }))}>
                 <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
                 <SelectContent>{(categories || []).map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div><Label>Instructor</Label><Input value={form.instructor} onChange={e => setForm(p => ({ ...p, instructor: e.target.value }))} /></div>
-              <div><Label>Duration</Label><Input value={form.duration} onChange={e => setForm(p => ({ ...p, duration: e.target.value }))} placeholder="6 months" /></div>
-            </div>
+            <BilingualInput label="Instructor" value={form.instructor} valueBn={form.instructor_bn} onChange={v => setForm(p => ({ ...p, instructor: v }))} onChangeBn={v => setForm(p => ({ ...p, instructor_bn: v }))} />
+            <BilingualInput label="Duration" value={form.duration} valueBn={form.duration_bn} onChange={v => setForm(p => ({ ...p, duration: v }))} onChangeBn={v => setForm(p => ({ ...p, duration_bn: v }))} placeholder="6 months" />
             <div><Label>Fee (৳)</Label><Input type="number" value={form.fee} onChange={e => setForm(p => ({ ...p, fee: parseFloat(e.target.value) || 0 }))} /></div>
             <div><Label>Course Image</Label><ImageUpload bucket="course-images" value={form.image_url} onChange={url => setForm(p => ({ ...p, image_url: url }))} /></div>
             <div className="flex items-center gap-2"><Switch checked={form.is_published} onCheckedChange={v => setForm(p => ({ ...p, is_published: v }))} /><Label>Published</Label></div>

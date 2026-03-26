@@ -3,15 +3,17 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Menu, X, GraduationCap, LayoutDashboard, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-
+import { useLanguage } from "@/contexts/LanguageContext";
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { user, userRole, signOut } = useAuth();
+  const { language, t } = useLanguage();
 
   const { data: siteSettings } = useQuery({
     queryKey: ["site_settings"],
@@ -48,25 +50,26 @@ export function Header() {
           ) : (
             <GraduationCap className="h-10 w-10 text-primary" />
           )}
-          <span className="font-display text-xl font-bold text-foreground">
-            {siteSettings?.site_name || "Academy"}
-          </span>
+           <span className={`font-display text-xl font-bold text-foreground ${language === "bn" ? "font-bangla" : ""}`}>
+             {t(siteSettings?.site_name, siteSettings?.site_name_bn) || "Academy"}
+           </span>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-1">
-          {visibleLinks.map((link: any) => (
-            <Link
-              key={link.id}
-              to={link.path}
-              className={`nav-pill ${location.pathname === link.path ? "nav-pill-active" : ""}`}
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
+         <nav className="hidden md:flex items-center gap-1">
+           {visibleLinks.map((link: any) => (
+             <Link
+               key={link.id}
+               to={link.path}
+               className={`nav-pill ${location.pathname === link.path ? "nav-pill-active" : ""} ${language === "bn" ? "font-bangla" : ""}`}
+             >
+               {t(link.label, link.label_bn)}
+             </Link>
+           ))}
+         </nav>
 
-        <div className="hidden md:flex items-center gap-2">
-          <ThemeToggle />
+         <div className="hidden md:flex items-center gap-2">
+           <LanguageToggle />
+           <ThemeToggle />
           {user ? (
             <>
               <Button variant="outline" size="sm" asChild>
@@ -92,8 +95,9 @@ export function Header() {
           )}
         </div>
 
-        <div className="flex md:hidden items-center gap-2">
-          <ThemeToggle />
+         <div className="flex md:hidden items-center gap-2">
+           <LanguageToggle />
+           <ThemeToggle />
           <Button variant="ghost" size="icon" onClick={() => setMobileOpen(!mobileOpen)}>
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </Button>
@@ -107,10 +111,10 @@ export function Header() {
               <Link
                 key={link.id}
                 to={link.path}
-                className={`nav-pill ${location.pathname === link.path ? "nav-pill-active" : ""}`}
+                className={`nav-pill ${location.pathname === link.path ? "nav-pill-active" : ""} ${language === "bn" ? "font-bangla" : ""}`}
                 onClick={() => setMobileOpen(false)}
               >
-                {link.label}
+                {t(link.label, link.label_bn)}
               </Link>
             ))}
           </nav>

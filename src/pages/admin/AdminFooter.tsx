@@ -11,6 +11,7 @@ import { Plus, Pencil, Trash2, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { BilingualInput } from "@/components/BilingualInput";
 
 export default function AdminFooter() {
   const { toast } = useToast();
@@ -19,8 +20,8 @@ export default function AdminFooter() {
   const [linkOpen, setLinkOpen] = useState(false);
   const [editingSec, setEditingSec] = useState<any>(null);
   const [editingLink, setEditingLink] = useState<any>(null);
-  const [secForm, setSecForm] = useState({ title: "", description: "", sort_order: 0 });
-  const [linkForm, setLinkForm] = useState({ section_id: "", label: "", url: "", sort_order: 0 });
+  const [secForm, setSecForm] = useState({ title: "", title_bn: "", description: "", description_bn: "", sort_order: 0 });
+  const [linkForm, setLinkForm] = useState({ section_id: "", label: "", label_bn: "", url: "", sort_order: 0 });
 
   const { data: sections, isLoading } = useQuery({
     queryKey: ["footer_sections"],
@@ -43,8 +44,9 @@ export default function AdminFooter() {
 
   const saveLink = useMutation({
     mutationFn: async () => {
-      if (editingLink) { const { error } = await supabase.from("footer_links").update({ label: linkForm.label, url: linkForm.url, sort_order: linkForm.sort_order }).eq("id", editingLink.id); if (error) throw error; }
-      else { const { error } = await supabase.from("footer_links").insert(linkForm); if (error) throw error; }
+      const payload = { label: linkForm.label, label_bn: linkForm.label_bn, url: linkForm.url, sort_order: linkForm.sort_order };
+      if (editingLink) { const { error } = await supabase.from("footer_links").update(payload as any).eq("id", editingLink.id); if (error) throw error; }
+      else { const { error } = await supabase.from("footer_links").insert({ ...payload, section_id: linkForm.section_id } as any); if (error) throw error; }
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["footer_sections"] }); setLinkOpen(false); toast({ title: "Saved" }); },
     onError: (e: any) => toast({ title: "Error", description: e.message, variant: "destructive" }),
@@ -55,10 +57,10 @@ export default function AdminFooter() {
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["footer_sections"] }); toast({ title: "Deleted" }); },
   });
 
-  const openNewSec = () => { setEditingSec(null); setSecForm({ title: "", description: "", sort_order: 0 }); setSecOpen(true); };
-  const openEditSec = (s: any) => { setEditingSec(s); setSecForm({ title: s.title, description: s.description || "", sort_order: s.sort_order }); setSecOpen(true); };
-  const openNewLink = (sectionId: string) => { setEditingLink(null); setLinkForm({ section_id: sectionId, label: "", url: "", sort_order: 0 }); setLinkOpen(true); };
-  const openEditLink = (l: any) => { setEditingLink(l); setLinkForm({ section_id: l.section_id, label: l.label, url: l.url, sort_order: l.sort_order }); setLinkOpen(true); };
+  const openNewSec = () => { setEditingSec(null); setSecForm({ title: "", title_bn: "", description: "", description_bn: "", sort_order: 0 }); setSecOpen(true); };
+  const openEditSec = (s: any) => { setEditingSec(s); setSecForm({ title: s.title, title_bn: s.title_bn || "", description: s.description || "", description_bn: s.description_bn || "", sort_order: s.sort_order }); setSecOpen(true); };
+  const openNewLink = (sectionId: string) => { setEditingLink(null); setLinkForm({ section_id: sectionId, label: "", label_bn: "", url: "", sort_order: 0 }); setLinkOpen(true); };
+  const openEditLink = (l: any) => { setEditingLink(l); setLinkForm({ section_id: l.section_id, label: l.label, label_bn: l.label_bn || "", url: l.url, sort_order: l.sort_order }); setLinkOpen(true); };
 
   if (isLoading) return <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
 
@@ -83,11 +85,12 @@ export default function AdminFooter() {
             <CardContent className="p-0">
               {(sec.footer_links || []).length === 0 ? <p className="text-sm text-muted-foreground px-6 pb-4">No links in this section.</p> : (
                 <Table>
-                  <TableHeader><TableRow><TableHead>Label</TableHead><TableHead>URL</TableHead><TableHead>Order</TableHead><TableHead className="w-24">Actions</TableHead></TableRow></TableHeader>
+                  <TableHeader><TableRow><TableHead>Label</TableHead><TableHead>Label (বাংলা)</TableHead><TableHead>URL</TableHead><TableHead>Order</TableHead><TableHead className="w-24">Actions</TableHead></TableRow></TableHeader>
                   <TableBody>
                     {(sec.footer_links || []).sort((a: any, b: any) => a.sort_order - b.sort_order).map((link: any) => (
                       <TableRow key={link.id}>
                         <TableCell className="font-medium">{link.label}</TableCell>
+                        <TableCell className="font-bangla">{link.label_bn || "—"}</TableCell>
                         <TableCell className="text-sm text-muted-foreground">{link.url}</TableCell>
                         <TableCell>{link.sort_order}</TableCell>
                         <TableCell><div className="flex gap-1"><Button variant="ghost" size="icon" onClick={() => openEditLink(link)}><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="icon" onClick={() => delLink.mutate(link.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button></div></TableCell>
@@ -105,8 +108,8 @@ export default function AdminFooter() {
         <DialogContent>
           <DialogHeader><DialogTitle>{editingSec ? "Edit" : "Add"} Footer Section</DialogTitle></DialogHeader>
           <form onSubmit={e => { e.preventDefault(); saveSec.mutate(); }} className="space-y-4">
-            <div><Label>Title</Label><Input value={secForm.title} onChange={e => setSecForm(p => ({ ...p, title: e.target.value }))} required /></div>
-            <div><Label>Description / Text</Label><Textarea value={secForm.description} onChange={e => setSecForm(p => ({ ...p, description: e.target.value }))} rows={3} placeholder="Optional text displayed in this footer section" /></div>
+            <BilingualInput label="Title" value={secForm.title} valueBn={secForm.title_bn} onChange={v => setSecForm(p => ({ ...p, title: v }))} onChangeBn={v => setSecForm(p => ({ ...p, title_bn: v }))} required />
+            <BilingualInput label="Description / Text" value={secForm.description} valueBn={secForm.description_bn} onChange={v => setSecForm(p => ({ ...p, description: v }))} onChangeBn={v => setSecForm(p => ({ ...p, description_bn: v }))} type="textarea" />
             <div><Label>Sort Order</Label><Input type="number" value={secForm.sort_order} onChange={e => setSecForm(p => ({ ...p, sort_order: parseInt(e.target.value) || 0 }))} /></div>
             <DialogFooter><Button type="submit" disabled={saveSec.isPending}>{saveSec.isPending ? "Saving..." : "Save"}</Button></DialogFooter>
           </form>
@@ -117,7 +120,7 @@ export default function AdminFooter() {
         <DialogContent>
           <DialogHeader><DialogTitle>{editingLink ? "Edit" : "Add"} Footer Link</DialogTitle></DialogHeader>
           <form onSubmit={e => { e.preventDefault(); saveLink.mutate(); }} className="space-y-4">
-            <div><Label>Label</Label><Input value={linkForm.label} onChange={e => setLinkForm(p => ({ ...p, label: e.target.value }))} required /></div>
+            <BilingualInput label="Label" value={linkForm.label} valueBn={linkForm.label_bn} onChange={v => setLinkForm(p => ({ ...p, label: v }))} onChangeBn={v => setLinkForm(p => ({ ...p, label_bn: v }))} required />
             <div><Label>URL</Label><UrlSuggestInput value={linkForm.url} onChange={v => setLinkForm(p => ({ ...p, url: v }))} required /></div>
             <div><Label>Sort Order</Label><Input type="number" value={linkForm.sort_order} onChange={e => setLinkForm(p => ({ ...p, sort_order: parseInt(e.target.value) || 0 }))} /></div>
             <DialogFooter><Button type="submit" disabled={saveLink.isPending}>{saveLink.isPending ? "Saving..." : "Save"}</Button></DialogFooter>

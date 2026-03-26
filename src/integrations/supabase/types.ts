@@ -41,41 +41,53 @@ export type Database = {
       admin_messages: {
         Row: {
           author_name: string
+          author_name_bn: string | null
           content: string | null
+          content_bn: string | null
           created_at: string
           id: string
           image_url: string | null
           is_published: boolean
           pronouns: string | null
           role: string
+          role_bn: string | null
           sort_order: number
           title: string
+          title_bn: string | null
           updated_at: string
         }
         Insert: {
           author_name: string
+          author_name_bn?: string | null
           content?: string | null
+          content_bn?: string | null
           created_at?: string
           id?: string
           image_url?: string | null
           is_published?: boolean
           pronouns?: string | null
           role?: string
+          role_bn?: string | null
           sort_order?: number
           title: string
+          title_bn?: string | null
           updated_at?: string
         }
         Update: {
           author_name?: string
+          author_name_bn?: string | null
           content?: string | null
+          content_bn?: string | null
           created_at?: string
           id?: string
           image_url?: string | null
           is_published?: boolean
           pronouns?: string | null
           role?: string
+          role_bn?: string | null
           sort_order?: number
           title?: string
+          title_bn?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -191,18 +203,21 @@ export type Database = {
           created_at: string
           id: string
           name: string
+          name_bn: string | null
           sort_order: number
         }
         Insert: {
           created_at?: string
           id?: string
           name: string
+          name_bn?: string | null
           sort_order?: number
         }
         Update: {
           created_at?: string
           id?: string
           name?: string
+          name_bn?: string | null
           sort_order?: number
         }
         Relationships: []
@@ -283,39 +298,51 @@ export type Database = {
           category_id: string | null
           created_at: string
           description: string | null
+          description_bn: string | null
           duration: string | null
+          duration_bn: string | null
           fee: number
           id: string
           image_url: string | null
           instructor: string | null
+          instructor_bn: string | null
           is_published: boolean
           title: string
+          title_bn: string | null
           updated_at: string
         }
         Insert: {
           category_id?: string | null
           created_at?: string
           description?: string | null
+          description_bn?: string | null
           duration?: string | null
+          duration_bn?: string | null
           fee?: number
           id?: string
           image_url?: string | null
           instructor?: string | null
+          instructor_bn?: string | null
           is_published?: boolean
           title: string
+          title_bn?: string | null
           updated_at?: string
         }
         Update: {
           category_id?: string | null
           created_at?: string
           description?: string | null
+          description_bn?: string | null
           duration?: string | null
+          duration_bn?: string | null
           fee?: number
           id?: string
           image_url?: string | null
           instructor?: string | null
+          instructor_bn?: string | null
           is_published?: boolean
           title?: string
+          title_bn?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -537,6 +564,7 @@ export type Database = {
           created_at: string
           id: string
           label: string
+          label_bn: string | null
           section_id: string
           sort_order: number
           url: string
@@ -545,6 +573,7 @@ export type Database = {
           created_at?: string
           id?: string
           label: string
+          label_bn?: string | null
           section_id: string
           sort_order?: number
           url: string
@@ -553,6 +582,7 @@ export type Database = {
           created_at?: string
           id?: string
           label?: string
+          label_bn?: string | null
           section_id?: string
           sort_order?: number
           url?: string
@@ -571,23 +601,29 @@ export type Database = {
         Row: {
           created_at: string
           description: string | null
+          description_bn: string | null
           id: string
           sort_order: number
           title: string
+          title_bn: string | null
         }
         Insert: {
           created_at?: string
           description?: string | null
+          description_bn?: string | null
           id?: string
           sort_order?: number
           title: string
+          title_bn?: string | null
         }
         Update: {
           created_at?: string
           description?: string | null
+          description_bn?: string | null
           id?: string
           sort_order?: number
           title?: string
+          title_bn?: string | null
         }
         Relationships: []
       }
@@ -631,37 +667,46 @@ export type Database = {
         Row: {
           button_path: string | null
           button_text: string | null
+          button_text_bn: string | null
           content: string | null
+          content_bn: string | null
           created_at: string
           id: string
           image_url: string | null
           is_featured: boolean
           sort_order: number
           title: string
+          title_bn: string | null
           updated_at: string
         }
         Insert: {
           button_path?: string | null
           button_text?: string | null
+          button_text_bn?: string | null
           content?: string | null
+          content_bn?: string | null
           created_at?: string
           id?: string
           image_url?: string | null
           is_featured?: boolean
           sort_order?: number
           title: string
+          title_bn?: string | null
           updated_at?: string
         }
         Update: {
           button_path?: string | null
           button_text?: string | null
+          button_text_bn?: string | null
           content?: string | null
+          content_bn?: string | null
           created_at?: string
           id?: string
           image_url?: string | null
           is_featured?: boolean
           sort_order?: number
           title?: string
+          title_bn?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -702,6 +747,7 @@ export type Database = {
           id: string
           is_visible: boolean
           label: string
+          label_bn: string | null
           path: string
           sort_order: number
         }
@@ -710,6 +756,7 @@ export type Database = {
           id?: string
           is_visible?: boolean
           label: string
+          label_bn?: string | null
           path: string
           sort_order?: number
         }
@@ -718,6 +765,7 @@ export type Database = {
           id?: string
           is_visible?: boolean
           label?: string
+          label_bn?: string | null
           path?: string
           sort_order?: number
         }
@@ -727,29 +775,35 @@ export type Database = {
         Row: {
           attachment_url: string | null
           content: string | null
+          content_bn: string | null
           created_at: string
           date: string
           id: string
           is_active: boolean
           title: string
+          title_bn: string | null
         }
         Insert: {
           attachment_url?: string | null
           content?: string | null
+          content_bn?: string | null
           created_at?: string
           date?: string
           id?: string
           is_active?: boolean
           title: string
+          title_bn?: string | null
         }
         Update: {
           attachment_url?: string | null
           content?: string | null
+          content_bn?: string | null
           created_at?: string
           date?: string
           id?: string
           is_active?: boolean
           title?: string
+          title_bn?: string | null
         }
         Relationships: []
       }
@@ -857,27 +911,36 @@ export type Database = {
           id: string
           logo_url: string | null
           site_name: string
+          site_name_bn: string | null
           updated_at: string
           welcome_subtitle: string | null
+          welcome_subtitle_bn: string | null
           welcome_title: string | null
+          welcome_title_bn: string | null
         }
         Insert: {
           created_at?: string
           id?: string
           logo_url?: string | null
           site_name?: string
+          site_name_bn?: string | null
           updated_at?: string
           welcome_subtitle?: string | null
+          welcome_subtitle_bn?: string | null
           welcome_title?: string | null
+          welcome_title_bn?: string | null
         }
         Update: {
           created_at?: string
           id?: string
           logo_url?: string | null
           site_name?: string
+          site_name_bn?: string | null
           updated_at?: string
           welcome_subtitle?: string | null
+          welcome_subtitle_bn?: string | null
           welcome_title?: string | null
+          welcome_title_bn?: string | null
         }
         Relationships: []
       }
@@ -911,29 +974,35 @@ export type Database = {
       static_pages: {
         Row: {
           content: string | null
+          content_bn: string | null
           created_at: string
           id: string
           is_published: boolean
           slug: string
           title: string
+          title_bn: string | null
           updated_at: string
         }
         Insert: {
           content?: string | null
+          content_bn?: string | null
           created_at?: string
           id?: string
           is_published?: boolean
           slug: string
           title: string
+          title_bn?: string | null
           updated_at?: string
         }
         Update: {
           content?: string | null
+          content_bn?: string | null
           created_at?: string
           id?: string
           is_published?: boolean
           slug?: string
           title?: string
+          title_bn?: string | null
           updated_at?: string
         }
         Relationships: []

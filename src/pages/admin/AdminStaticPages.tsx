@@ -19,7 +19,9 @@ type ContentBlock = {
   id: string;
   type: "text" | "image" | "text_image" | "gallery" | "heading" | "subtitle" | "logo";
   text?: string;
+  text_bn?: string;
   title?: string;
+  title_bn?: string;
   imageUrl?: string;
   imagePosition?: "left" | "right";
   images?: string[];
@@ -112,7 +114,7 @@ export default function AdminStaticPages() {
 
   const openEdit = (item: any) => {
     setEditing(item);
-    setForm({ title: item.title, slug: item.slug, is_published: item.is_published });
+    setForm({ title: item.title, slug: item.slug, is_published: item.is_published, title_bn: item.title_bn || "" } as any);
     setBlocks(parseContent(item.content));
     setOpen(true);
   };
@@ -305,9 +307,11 @@ export default function AdminStaticPages() {
           <form onSubmit={e => { e.preventDefault(); save.mutate(); }} className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div><Label>Title</Label><Input value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))} required /></div>
-              <div><Label>Slug / URL</Label><Input value={form.slug} onChange={e => setForm(p => ({ ...p, slug: e.target.value }))} required placeholder="my-page" />
-                <p className="text-xs text-muted-foreground mt-1">Page URL: /pages/{form.slug || "..."}</p>
-              </div>
+              <div><Label>Title (বাংলা)</Label><Input value={(form as any).title_bn || ""} onChange={e => setForm(p => ({ ...p, title_bn: e.target.value } as any))} className="font-bangla" placeholder="শিরোনাম" /></div>
+            </div>
+            <div>
+              <Label>Slug / URL</Label><Input value={form.slug} onChange={e => setForm(p => ({ ...p, slug: e.target.value }))} required placeholder="my-page" />
+              <p className="text-xs text-muted-foreground mt-1">Page URL: /pages/{form.slug || "..."}</p>
             </div>
 
             {/* Content Blocks */}
@@ -373,6 +377,10 @@ export default function AdminStaticPages() {
                             </Select>
                           </div>
                         </div>
+                        <div>
+                          <Label>Heading Text (বাংলা)</Label>
+                          <Input value={block.text_bn || ""} onChange={e => updateBlock(block.id, { text_bn: e.target.value })} placeholder="শিরোনাম লিখুন..." className="font-bangla" />
+                        </div>
                       </div>
                     )}
 
@@ -394,6 +402,10 @@ export default function AdminStaticPages() {
                               </SelectContent>
                             </Select>
                           </div>
+                        </div>
+                        <div>
+                          <Label>Subtitle Text (বাংলা)</Label>
+                          <Input value={block.text_bn || ""} onChange={e => updateBlock(block.id, { text_bn: e.target.value })} placeholder="সাবটাইটেল লিখুন..." className="font-bangla" />
                         </div>
                       </div>
                     )}
@@ -422,13 +434,25 @@ export default function AdminStaticPages() {
 
                     {(block.type === "text" || block.type === "text_image") && (
                       <div className="space-y-2">
-                        <div>
-                          <Label>Block Title (optional)</Label>
-                          <Input value={block.title || ""} onChange={e => updateBlock(block.id, { title: e.target.value })} placeholder="Enter block title..." />
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <Label>Block Title (optional)</Label>
+                            <Input value={block.title || ""} onChange={e => updateBlock(block.id, { title: e.target.value })} placeholder="Enter block title..." />
+                          </div>
+                          <div>
+                            <Label>Block Title (বাংলা)</Label>
+                            <Input value={block.title_bn || ""} onChange={e => updateBlock(block.id, { title_bn: e.target.value })} placeholder="ব্লক শিরোনাম..." className="font-bangla" />
+                          </div>
                         </div>
-                        <div>
-                          <Label>Text</Label>
-                          <Textarea value={block.text || ""} onChange={e => updateBlock(block.id, { text: e.target.value })} rows={4} />
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <Label>Text</Label>
+                            <Textarea value={block.text || ""} onChange={e => updateBlock(block.id, { text: e.target.value })} rows={4} />
+                          </div>
+                          <div>
+                            <Label>Text (বাংলা)</Label>
+                            <Textarea value={block.text_bn || ""} onChange={e => updateBlock(block.id, { text_bn: e.target.value })} rows={4} className="font-bangla" placeholder="বাংলায় লিখুন..." />
+                          </div>
                         </div>
                       </div>
                     )}

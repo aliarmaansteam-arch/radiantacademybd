@@ -9,8 +9,9 @@ import { Plus, Pencil, Trash2, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { BilingualInput } from "@/components/BilingualInput";
 
-const empty = { name: "", sort_order: 0 };
+const empty = { name: "", name_bn: "", sort_order: 0 };
 
 export default function AdminCourseCategories() {
   const { toast } = useToast();
@@ -30,10 +31,10 @@ export default function AdminCourseCategories() {
   const save = useMutation({
     mutationFn: async () => {
       if (editing) {
-        const { error } = await supabase.from("course_categories").update(form).eq("id", editing.id);
+        const { error } = await supabase.from("course_categories").update(form as any).eq("id", editing.id);
         if (error) throw error;
       } else {
-        const { error } = await supabase.from("course_categories").insert(form);
+        const { error } = await supabase.from("course_categories").insert(form as any);
         if (error) throw error;
       }
     },
@@ -57,7 +58,7 @@ export default function AdminCourseCategories() {
   });
 
   const openNew = () => { setEditing(null); setForm(empty); setOpen(true); };
-  const openEdit = (item: any) => { setEditing(item); setForm({ name: item.name, sort_order: item.sort_order }); setOpen(true); };
+  const openEdit = (item: any) => { setEditing(item); setForm({ name: item.name, name_bn: item.name_bn || "", sort_order: item.sort_order }); setOpen(true); };
 
   if (isLoading) return <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
 
@@ -80,6 +81,7 @@ export default function AdminCourseCategories() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Name</TableHead>
+                  <TableHead>Name (বাংলা)</TableHead>
                   <TableHead>Sort Order</TableHead>
                   <TableHead className="w-24">Actions</TableHead>
                 </TableRow>
@@ -88,6 +90,7 @@ export default function AdminCourseCategories() {
                 {(items || []).map((item: any) => (
                   <TableRow key={item.id}>
                     <TableCell className="font-medium">{item.name}</TableCell>
+                    <TableCell className="font-bangla">{item.name_bn || "—"}</TableCell>
                     <TableCell>{item.sort_order}</TableCell>
                     <TableCell>
                       <div className="flex gap-1">
@@ -107,7 +110,7 @@ export default function AdminCourseCategories() {
         <DialogContent>
           <DialogHeader><DialogTitle>{editing ? "Edit" : "Add"} Category</DialogTitle></DialogHeader>
           <form onSubmit={e => { e.preventDefault(); save.mutate(); }} className="space-y-4">
-            <div><Label>Name</Label><Input value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} required /></div>
+            <BilingualInput label="Name" value={form.name} valueBn={form.name_bn} onChange={v => setForm(p => ({ ...p, name: v }))} onChangeBn={v => setForm(p => ({ ...p, name_bn: v }))} required />
             <div><Label>Sort Order</Label><Input type="number" value={form.sort_order} onChange={e => setForm(p => ({ ...p, sort_order: parseInt(e.target.value) || 0 }))} /></div>
             <DialogFooter><Button type="submit" disabled={save.isPending}>{save.isPending ? "Saving..." : "Save"}</Button></DialogFooter>
           </form>
