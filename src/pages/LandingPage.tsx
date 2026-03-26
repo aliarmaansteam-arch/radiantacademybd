@@ -83,6 +83,7 @@ export default function LandingPage() {
   const h2FontSize = sizeMap[(siteSettings as any)?.h2_size || "3xl"] || "1.875rem";
   const h3FontSize = sizeMap[(siteSettings as any)?.h3_size || "lg"] || "1.125rem";
   const subtitleFontSize = sizeMap[(siteSettings as any)?.subtitle_size || "lg"] || "1.125rem";
+  const siteNameFontSize = sizeMap[(siteSettings as any)?.site_name_size || "2xl"] || "1.5rem";
   const categoryNames = ["All", ...(categories?.map((c: any) => t(c.name, c.name_bn)) || [])];
 
   const filteredCourses = (courses || []).filter((c: any) => {
@@ -276,12 +277,12 @@ function TeamMessagesSection({ messages, siteSettings }: { messages: any[]; site
                       </AvatarFallback>
                     </Avatar>
                   </div>
-                  <h3 className={`font-semibold text-lg ${bn ? "font-bangla" : ""}`}>{t(msg.author_name, msg.author_name_bn)}</h3>
-                  <p className={`text-sm text-muted-foreground ${bn ? "font-bangla" : ""}`}>
+                  <h3 className={`font-semibold text-sm sm:text-lg ${bn ? "font-bangla" : ""}`}>{t(msg.author_name, msg.author_name_bn)}</h3>
+                  <p className={`text-xs sm:text-sm text-muted-foreground ${bn ? "font-bangla" : ""}`}>
                     {t(msg.role, msg.role_bn)}{msg.pronouns ? ` · ${msg.pronouns}` : ""}
                   </p>
-                  <h4 className={`font-display text-lg font-medium mt-4 mb-2 ${bn ? "font-bangla" : ""}`}>{t(msg.title, msg.title_bn)}</h4>
-                  <p className={`text-sm text-muted-foreground leading-relaxed whitespace-pre-line ${bn ? "font-bangla" : ""}`}>
+                  <h4 className={`font-display text-sm sm:text-lg font-medium mt-3 sm:mt-4 mb-1 sm:mb-2 ${bn ? "font-bangla" : ""}`}>{t(msg.title, msg.title_bn)}</h4>
+                  <p className={`text-xs sm:text-sm text-muted-foreground leading-relaxed whitespace-pre-line ${bn ? "font-bangla" : ""}`}>
                     {isLong(msgContent) && !expanded[msg.id]
                       ? getPreview(msgContent) + "..."
                       : msgContent
