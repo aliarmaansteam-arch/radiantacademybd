@@ -133,13 +133,13 @@ export default function DynamicPage() {
                   )}
                   <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 items-center`}>
                     {block.imagePosition === "left" && block.imageUrl && (
-                      <img src={block.imageUrl} alt="" className="w-full rounded-lg" />
+                      <img src={block.imageUrl} alt="" className="w-full rounded-lg object-contain max-h-[50vh]" loading="lazy" />
                     )}
                     <div className={`prose prose-lg max-w-none dark:prose-invert whitespace-pre-wrap text-card-foreground ${bn ? "font-bangla" : ""}`}>
                       {bn ? (block.text_bn || block.text) : block.text}
                     </div>
                     {block.imagePosition !== "left" && block.imageUrl && (
-                      <img src={block.imageUrl} alt="" className="w-full rounded-lg" />
+                      <img src={block.imageUrl} alt="" className="w-full rounded-lg object-contain max-h-[50vh]" loading="lazy" />
                     )}
                   </div>
                 </div>

@@ -49,11 +49,19 @@ export default function CourseDetailsPage() {
           <Link to="/"><ArrowLeft className="mr-2 h-4 w-4" /> {bn ? "কোর্সে ফিরুন" : "Back to Courses"}</Link>
         </Button>
 
-        <div className="bg-gradient-to-br from-primary/20 to-accent/20 rounded-2xl h-56 flex items-center justify-center mb-8 overflow-hidden">
+        <div className="bg-gradient-to-br from-primary/20 to-accent/20 rounded-2xl flex items-center justify-center mb-8 overflow-hidden">
           {course.image_url ? (
-            <img src={course.image_url} alt={t(course.title, course.title_bn)} className="w-full h-full object-cover" loading="lazy" />
+            <img
+              src={course.image_url}
+              alt={t(course.title, course.title_bn)}
+              className="w-full max-h-[50vh] object-contain"
+              loading="lazy"
+              sizes="(max-width: 768px) 100vw, 896px"
+            />
           ) : (
-            <BookOpen className="h-20 w-20 text-primary/40" />
+            <div className="h-56 flex items-center justify-center w-full">
+              <BookOpen className="h-20 w-20 text-primary/40" />
+            </div>
           )}
         </div>
 
