@@ -107,7 +107,7 @@ export default function LandingPage() {
               transition={{ duration: 0.6 }}
               className="max-w-2xl"
             >
-              <h1 className={`font-display ${h1Class} font-bold text-white mb-3 md:mb-4 leading-tight ${bn ? "font-bangla" : ""}`}>
+              <h1 className={`font-display text-${h1Size} font-bold text-white mb-3 md:mb-4 leading-tight ${bn ? "font-bangla" : ""}`}>
                 {heroTitle || "Welcome"}
               </h1>
               <p className={`text-white/85 text-base sm:text-lg md:text-xl mb-6 md:mb-8 leading-relaxed ${bn ? "font-bangla" : ""}`}>
@@ -130,7 +130,7 @@ export default function LandingPage() {
         <section id="courses" className="section-padding">
           <div className="container mx-auto">
             <div className="text-center mb-10">
-              <h2 className={`font-display ${h2Class} font-bold mb-3 ${bn ? "font-bangla" : ""}`}>
+              <h2 className={`font-display text-${h2Size} font-bold mb-3 ${bn ? "font-bangla" : ""}`}>
                 {t((siteSettings as any)?.courses_heading || "Our Courses", (siteSettings as any)?.courses_heading_bn || "আমাদের কোর্সসমূহ")}
               </h2>
               <p className={`text-muted-foreground max-w-lg mx-auto ${bn ? "font-bangla" : ""}`}>
@@ -241,7 +241,7 @@ function TeamMessagesSection({ messages, siteSettings }: { messages: any[]; site
   return (
     <section className="section-padding bg-card">
       <div className="container mx-auto">
-        <h2 className={`font-display ${sizeToClasses((siteSettings as any)?.h2_size || "3xl md:4xl")} font-bold text-center mb-10 ${bn ? "font-bangla" : ""}`}>
+        <h2 className={`font-display text-${(siteSettings as any)?.h2_size || "3xl"} font-bold text-center mb-10 ${bn ? "font-bangla" : ""}`}>
           {t(siteSettings?.team_heading || "Messages from Our Team", siteSettings?.team_heading_bn || "আমাদের টিমের বার্তা")}
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
