@@ -128,10 +128,10 @@ export default function LandingPage() {
           <div className="container mx-auto">
             <div className="text-center mb-10">
               <h2 className={`font-display text-3xl md:text-4xl font-bold mb-3 ${bn ? "font-bangla" : ""}`}>
-                {bn ? "আমাদের কোর্সসমূহ" : "Our Courses"}
+                {t((siteSettings as any)?.courses_heading || "Our Courses", (siteSettings as any)?.courses_heading_bn || "আমাদের কোর্সসমূহ")}
               </h2>
               <p className={`text-muted-foreground max-w-lg mx-auto ${bn ? "font-bangla" : ""}`}>
-                {bn ? "শিক্ষার্থীদের একাডেমিক উৎকর্ষতার জন্য আমাদের বিভিন্ন কোর্স দেখুন।" : "Explore our diverse range of courses designed to prepare students for academic excellence."}
+                {t((siteSettings as any)?.courses_subtitle || "Explore our diverse range of courses designed to prepare students for academic excellence.", (siteSettings as any)?.courses_subtitle_bn || "শিক্ষার্থীদের একাডেমিক উৎকর্ষতার জন্য আমাদের বিভিন্ন কোর্স দেখুন।")}
               </p>
             </div>
 
@@ -210,12 +210,12 @@ export default function LandingPage() {
       )}
 
       {/* Team Messages */}
-      <TeamMessagesSection messages={adminMessages || []} />
+      <TeamMessagesSection messages={adminMessages || []} siteSettings={siteSettings} />
     </div>
   );
 }
 
-function TeamMessagesSection({ messages }: { messages: any[] }) {
+function TeamMessagesSection({ messages, siteSettings }: { messages: any[]; siteSettings: any }) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const { language, t } = useLanguage();
   const bn = language === "bn";
@@ -239,7 +239,7 @@ function TeamMessagesSection({ messages }: { messages: any[] }) {
     <section className="section-padding bg-card">
       <div className="container mx-auto">
         <h2 className={`font-display text-3xl md:text-4xl font-bold text-center mb-10 ${bn ? "font-bangla" : ""}`}>
-          {bn ? "আমাদের টিমের বার্তা" : "Messages from Our Team"}
+          {t(siteSettings?.team_heading || "Messages from Our Team", siteSettings?.team_heading_bn || "আমাদের টিমের বার্তা")}
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
           {messages.map((msg: any, i: number) => {
