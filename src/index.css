@@ -135,6 +135,16 @@
     font-family: "Mehdi Ekushey", "Playfair Display", Georgia, serif !important;
     line-height: 1.7 !important;
   }
+  /* Global Bangla mode: apply font to everything */
+  .lang-bn,
+  .lang-bn *,
+  .lang-bn button,
+  .lang-bn input,
+  .lang-bn textarea,
+  .lang-bn select,
+  .lang-bn a {
+    font-family: "Mehdi Ekushey", "Playfair Display", Georgia, serif !important;
+  }
   h1.font-bangla, h2.font-bangla, h3.font-bangla, h4.font-bangla,
   .font-bangla h1, .font-bangla h2, .font-bangla h3, .font-bangla h4 {
     font-size: inherit;

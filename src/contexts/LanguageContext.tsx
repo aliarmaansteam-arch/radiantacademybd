@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, ReactNode } from "react";
+import { createContext, useContext, useState, useCallback, useEffect, ReactNode } from "react";
 
 type Language = "en" | "bn";
 
@@ -21,6 +21,14 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     }
     return "en";
   });
+
+  useEffect(() => {
+    if (language === "bn") {
+      document.documentElement.classList.add("lang-bn");
+    } else {
+      document.documentElement.classList.remove("lang-bn");
+    }
+  }, [language]);
 
   const toggleLanguage = useCallback(() => {
     setLanguage((prev) => {
