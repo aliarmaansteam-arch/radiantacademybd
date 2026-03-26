@@ -63,6 +63,10 @@
 
     --radius: 0.75rem;
 
+    /* Desktop font size variables */
+    --font-size-en: 18px;
+    --font-size-bn: 20px;
+
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 200 18% 26%;
     --sidebar-primary: 200 18% 26%;
@@ -126,21 +130,28 @@
   * {
     @apply border-border;
   }
+
+  /* ─── English base: serif font sitewide ─── */
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background text-foreground antialiased;
+    font-family: Georgia, "Times New Roman", serif;
     overflow-wrap: break-word;
     word-wrap: break-word;
     overflow-x: hidden;
   }
+
+  /* Desktop / laptop font size bump */
+  @media (min-width: 1024px) {
+    body {
+      font-size: var(--font-size-en);
+    }
+  }
+
   h1, h2, h3, h4, h5, h6 {
-    @apply font-display;
+    font-family: "Playfair Display", Georgia, serif;
   }
-  .bangla-text,
-  .font-bangla {
-    font-family: "Mehdi Ekushey", "Playfair Display", Georgia, serif !important;
-    line-height: 1.7 !important;
-  }
-  /* Global Bangla mode: Bangla chars use Ekushey (via unicode-range), English stays serif */
+
+  /* ─── Bangla mode: Ekushey for Bengali chars only (unicode-range handles scoping) ─── */
   .lang-bn,
   .lang-bn *,
   .lang-bn button,
@@ -148,9 +159,28 @@
   .lang-bn textarea,
   .lang-bn select,
   .lang-bn a {
-    font-family: "Mehdi Ekushey", "Playfair Display", Georgia, serif !important;
+    font-family: "Mehdi Ekushey", Georgia, "Times New Roman", serif !important;
     line-height: 1.6;
   }
+
+  /* Desktop font size for Bangla mode */
+  @media (min-width: 1024px) {
+    .lang-bn {
+      font-size: var(--font-size-bn);
+    }
+  }
+
+  .lang-bn h1, .lang-bn h2, .lang-bn h3, .lang-bn h4, .lang-bn h5, .lang-bn h6 {
+    font-family: "Mehdi Ekushey", "Playfair Display", Georgia, serif !important;
+  }
+
+  /* Explicit bangla text class */
+  .bangla-text,
+  .font-bangla {
+    font-family: "Mehdi Ekushey", Georgia, serif !important;
+    line-height: 1.7 !important;
+  }
+
   h1.font-bangla, h2.font-bangla, h3.font-bangla, h4.font-bangla,
   .font-bangla h1, .font-bangla h2, .font-bangla h3, .font-bangla h4 {
     font-size: inherit;

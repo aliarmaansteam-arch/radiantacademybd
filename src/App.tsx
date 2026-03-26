@@ -21,6 +21,7 @@ const TeamMessagesPage = lazy(() => import("@/pages/TeamMessagesPage"));
 const CourseDetailsPage = lazy(() => import("@/pages/CourseDetailsPage"));
 const FaqPage = lazy(() => import("@/pages/FaqPage"));
 const NoticePage = lazy(() => import("@/pages/NoticePage"));
+const EnrollmentPage = lazy(() => import("@/pages/EnrollmentPage"));
 const LoginPage = lazy(() => import("@/pages/LoginPage"));
 const RegisterPage = lazy(() => import("@/pages/RegisterPage"));
 
@@ -108,6 +109,7 @@ const App = () => (
                 <Route path="/team-messages" element={<TeamMessagesPage />} />
                 <Route path="/faq" element={<FaqPage />} />
                 <Route path="/notices" element={<NoticePage />} />
+                <Route path="/enrollment" element={<EnrollmentPage />} />
               </Route>
 
               {/* Auth */}

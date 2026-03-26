@@ -14,9 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"],
+        sans: ["Georgia", "Times New Roman", "serif"],
         display: ["Playfair Display", "Georgia", "serif"],
-        bangla: ["Mehdi Ekushey", "Playfair Display", "Georgia", "serif"],
+        bangla: ["Mehdi Ekushey", "Georgia", "serif"],
       },
       colors: {
         border: "hsl(var(--border))",
