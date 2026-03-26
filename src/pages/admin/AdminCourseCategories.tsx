@@ -79,7 +79,7 @@ export default function AdminCourseCategories() {
   const toggleParent = (id: string) => {
     setForm(p => ({
       ...p,
-      parent_ids: p.parent_ids.includes(id) ? p.parent_ids.filter(x => x !== id) : [...p.parent_ids, id]
+      parent_ids: (p.parent_ids || []).includes(id) ? (p.parent_ids || []).filter(x => x !== id) : [...(p.parent_ids || []), id]
     }));
   };
 
@@ -174,7 +174,7 @@ export default function AdminCourseCategories() {
                 <div className="grid grid-cols-2 gap-2 mt-2 max-h-40 overflow-y-auto border rounded-md p-2">
                   {parentCategories.map((c: any) => (
                     <label key={c.id} className="flex items-center gap-2 cursor-pointer text-sm">
-                      <input type="checkbox" checked={form.parent_ids.includes(c.id)} onChange={() => toggleParent(c.id)} className="rounded border-border" />
+                      <input type="checkbox" checked={(form.parent_ids || []).includes(c.id)} onChange={() => toggleParent(c.id)} className="rounded border-border" />
                       {c.name}
                     </label>
                   ))}
