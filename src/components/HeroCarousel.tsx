@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { cn } from "@/lib/utils";
 
@@ -39,29 +39,33 @@ export function HeroCarousel({ images, className }: Props) {
 
   if (images.length === 1) {
     return (
-      <div className={cn("w-full h-full", className)}>
+      <div className={cn("absolute inset-0", className)}>
         <img
           src={images[0]}
           alt="Hero"
-          className="w-full h-full object-contain"
+          className="w-full h-full object-cover object-center"
           loading="eager"
           fetchPriority="high"
           sizes="100vw"
         />
+        {/* Single dot indicator */}
+        <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-20">
+          <span className="w-2.5 h-2.5 rounded-full bg-secondary-foreground scale-125" />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className={cn("w-full h-full", className)}>
+    <div className={cn("absolute inset-0", className)}>
       <div ref={emblaRef} className="overflow-hidden h-full">
         <div className="flex h-full">
           {images.map((img, i) => (
-            <div key={i} className="flex-[0_0_100%] min-w-0 h-full flex items-center justify-center">
+            <div key={i} className="flex-[0_0_100%] min-w-0 h-full">
               <img
                 src={img}
                 alt={`Slide ${i + 1}`}
-                className="w-full h-full object-contain"
+                className="w-full h-full object-cover object-center"
                 loading={i === 0 ? "eager" : "lazy"}
                 sizes="100vw"
               />
@@ -69,8 +73,8 @@ export function HeroCarousel({ images, className }: Props) {
           ))}
         </div>
       </div>
-      {/* Navigation Dots */}
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-20">
+      {/* Navigation Dots — inside the image area */}
+      <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-20">
         {images.map((_, i) => (
           <button
             key={i}
