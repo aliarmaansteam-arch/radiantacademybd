@@ -68,6 +68,7 @@ export default function LandingPage() {
 
   const hero = landingSections?.find((s: any) => s.is_featured);
   const heroImages = parseImages(hero?.image_url || null);
+  const hasHeroText = !!(hero?.title?.trim() || hero?.content?.trim() || siteSettings?.welcome_title || siteSettings?.welcome_subtitle);
   const categoryNames = ["All", ...(categories?.map((c: any) => c.name) || [])];
 
   const filteredCourses = (courses || []).filter((c: any) => {
@@ -84,33 +85,35 @@ export default function LandingPage() {
         {heroImages.length > 0 ? (
           <>
             <HeroCarousel images={heroImages} />
-            <div className="absolute inset-0 bg-foreground/60 z-10" />
+            {hasHeroText && <div className="absolute inset-0 bg-foreground/60 z-10" />}
           </>
         ) : (
           <div className="absolute inset-0 bg-gradient-to-r from-primary/90 to-accent/70" />
         )}
-        <div className="container mx-auto px-4 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="max-w-2xl"
-          >
-            <h1 className="font-display text-4xl md:text-6xl font-bold text-white mb-4 leading-tight">
-              {hero?.title || siteSettings?.welcome_title || "Welcome"}
-            </h1>
-            <p className="text-white/85 text-lg md:text-xl mb-8 leading-relaxed">
-              {hero?.content || siteSettings?.welcome_subtitle || ""}
-            </p>
-            {hero?.button_text && (
-              <Button size="lg" asChild className="text-base px-8">
-                <Link to={hero.button_path || "/register"}>
-                  {hero.button_text} <ArrowRight className="ml-2 h-5 w-5" />
-                </Link>
-              </Button>
-            )}
-          </motion.div>
-        </div>
+        {hasHeroText && (
+          <div className="container mx-auto px-4 relative z-10">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="max-w-2xl"
+            >
+              <h1 className="font-display text-4xl md:text-6xl font-bold text-white mb-4 leading-tight">
+                {hero?.title || siteSettings?.welcome_title || "Welcome"}
+              </h1>
+              <p className="text-white/85 text-lg md:text-xl mb-8 leading-relaxed">
+                {hero?.content || siteSettings?.welcome_subtitle || ""}
+              </p>
+              {hero?.button_text && (
+                <Button size="lg" asChild className="text-base px-8">
+                  <Link to={hero.button_path || "/register"}>
+                    {hero.button_text} <ArrowRight className="ml-2 h-5 w-5" />
+                  </Link>
+                </Button>
+              )}
+            </motion.div>
+          </div>
+        )}
       </section>
 
       {/* Courses */}
