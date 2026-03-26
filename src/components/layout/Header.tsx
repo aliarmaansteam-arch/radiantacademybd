@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Menu, X, GraduationCap, LayoutDashboard, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,12 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
+
+const sizeMap: Record<string, string> = {
+  sm: "0.875rem", base: "1rem", lg: "1.125rem", xl: "1.25rem",
+  "2xl": "1.5rem", "3xl": "1.875rem", "4xl": "2.25rem",
+  "5xl": "3rem", "6xl": "3.75rem", "7xl": "4.5rem",
+};
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
@@ -51,7 +57,7 @@ export function Header() {
           ) : (
             <GraduationCap className="h-10 w-10 text-primary" />
           )}
-           <span className={`font-display text-xl font-bold text-foreground ${language === "bn" ? "font-bangla" : ""}`}>
+           <span style={{ fontSize: sizeMap[(siteSettings as any)?.site_name_size || "xl"] || "1.25rem" }} className={`font-display font-bold text-foreground ${language === "bn" ? "font-bangla" : ""}`}>
              {t(siteSettings?.site_name, siteSettings?.site_name_bn) || "Academy"}
            </span>
         </Link>

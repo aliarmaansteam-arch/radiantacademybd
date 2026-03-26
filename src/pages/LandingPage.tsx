@@ -83,6 +83,7 @@ export default function LandingPage() {
   const h2FontSize = sizeMap[(siteSettings as any)?.h2_size || "3xl"] || "1.875rem";
   const h3FontSize = sizeMap[(siteSettings as any)?.h3_size || "lg"] || "1.125rem";
   const subtitleFontSize = sizeMap[(siteSettings as any)?.subtitle_size || "lg"] || "1.125rem";
+  const siteNameFontSize = sizeMap[(siteSettings as any)?.site_name_size || "2xl"] || "1.5rem";
   const categoryNames = ["All", ...(categories?.map((c: any) => t(c.name, c.name_bn)) || [])];
 
   const filteredCourses = (courses || []).filter((c: any) => {
@@ -170,7 +171,7 @@ export default function LandingPage() {
             {coursesLoading ? (
               <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
                 {filteredCourses.map((course: any, i: number) => (
                   <motion.div
                     key={course.id}
@@ -180,14 +181,14 @@ export default function LandingPage() {
                     transition={{ delay: i * 0.05 }}
                   >
                     <Card className="card-hover h-full">
-                      <div className="h-40 bg-gradient-to-br from-primary/20 to-accent/20 rounded-t-xl flex items-center justify-center overflow-hidden">
+                      <div className="h-28 sm:h-40 bg-gradient-to-br from-primary/20 to-accent/20 rounded-t-xl flex items-center justify-center overflow-hidden">
                         {course.image_url ? (
                           <img src={course.image_url} alt={t(course.title, course.title_bn)} className="w-full h-full object-cover" />
                         ) : (
-                          <BookOpen className="h-12 w-12 text-primary/50" />
+                          <BookOpen className="h-8 w-8 sm:h-12 sm:w-12 text-primary/50" />
                         )}
                       </div>
-                      <CardContent className="p-5">
+                      <CardContent className="p-3 sm:p-5">
                         <div className="flex items-center gap-2 mb-2">
                           <Badge variant="secondary" className={bn ? "font-bangla" : ""}>
                             {t(course.course_categories?.name, course.course_categories?.name_bn) || (bn ? "সাধারণ" : "General")}
@@ -256,7 +257,7 @@ function TeamMessagesSection({ messages, siteSettings }: { messages: any[]; site
         <h2 style={{ fontSize: h2FontSize }} className={`font-display font-bold text-center mb-10 ${bn ? "font-bangla" : ""}`}>
           {t(siteSettings?.team_heading || "Messages from Our Team", siteSettings?.team_heading_bn || "আমাদের টিমের বার্তা")}
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+        <div className="grid grid-cols-2 gap-3 sm:gap-8 max-w-4xl mx-auto">
           {messages.map((msg: any, i: number) => {
             const msgContent = t(msg.content, msg.content_bn);
             return (
@@ -267,21 +268,21 @@ function TeamMessagesSection({ messages, siteSettings }: { messages: any[]; site
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
               >
-                <Card className="card-hover text-center p-5 sm:p-8">
-                  <div className="mb-4 flex justify-center">
-                    <Avatar className="w-24 h-24 border-primary/20 border-0 text-3xl">
+                <Card className="card-hover text-center p-3 sm:p-8">
+                  <div className="mb-3 sm:mb-4 flex justify-center">
+                    <Avatar className="w-16 h-16 sm:w-24 sm:h-24 border-primary/20 border-0 text-xl sm:text-3xl">
                       {msg.image_url ? <AvatarImage src={msg.image_url} alt={t(msg.author_name, msg.author_name_bn)} /> : null}
                       <AvatarFallback className="text-2xl font-bold">
                         {msg.author_name?.split(" ").map((n: string) => n[0]).join("").slice(0, 2)}
                       </AvatarFallback>
                     </Avatar>
                   </div>
-                  <h3 className={`font-semibold text-lg ${bn ? "font-bangla" : ""}`}>{t(msg.author_name, msg.author_name_bn)}</h3>
-                  <p className={`text-sm text-muted-foreground ${bn ? "font-bangla" : ""}`}>
+                  <h3 className={`font-semibold text-sm sm:text-lg ${bn ? "font-bangla" : ""}`}>{t(msg.author_name, msg.author_name_bn)}</h3>
+                  <p className={`text-xs sm:text-sm text-muted-foreground ${bn ? "font-bangla" : ""}`}>
                     {t(msg.role, msg.role_bn)}{msg.pronouns ? ` · ${msg.pronouns}` : ""}
                   </p>
-                  <h4 className={`font-display text-lg font-medium mt-4 mb-2 ${bn ? "font-bangla" : ""}`}>{t(msg.title, msg.title_bn)}</h4>
-                  <p className={`text-sm text-muted-foreground leading-relaxed whitespace-pre-line ${bn ? "font-bangla" : ""}`}>
+                  <h4 className={`font-display text-sm sm:text-lg font-medium mt-3 sm:mt-4 mb-1 sm:mb-2 ${bn ? "font-bangla" : ""}`}>{t(msg.title, msg.title_bn)}</h4>
+                  <p className={`text-xs sm:text-sm text-muted-foreground leading-relaxed whitespace-pre-line ${bn ? "font-bangla" : ""}`}>
                     {isLong(msgContent) && !expanded[msg.id]
                       ? getPreview(msgContent) + "..."
                       : msgContent
