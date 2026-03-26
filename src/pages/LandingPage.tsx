@@ -97,14 +97,14 @@ export default function LandingPage() {
   return (
     <div>
       {/* Hero Section */}
-      <section className="relative min-h-[250px] sm:min-h-[350px] md:min-h-[450px] lg:min-h-[500px] flex items-center overflow-hidden">
+      <section className="relative w-full overflow-hidden">
         {heroImages.length > 0 ? (
           <>
             <HeroCarousel images={heroImages} />
             {hasHeroText && <div className="absolute inset-0 bg-foreground/60 z-10" />}
           </>
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-r from-primary/90 to-accent/70" />
+          <div className="min-h-[250px] sm:min-h-[350px] md:min-h-[450px] bg-gradient-to-r from-primary/90 to-accent/70" />
         )}
         {hasHeroText && (
           <div className="container mx-auto px-4 relative z-10">

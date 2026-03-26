@@ -37,35 +37,36 @@ export function HeroCarousel({ images, className }: Props) {
 
   if (images.length === 0) return null;
 
+  const imgClass = "w-full h-auto block max-h-[75vh] object-contain";
+
   if (images.length === 1) {
     return (
-      <div className={cn("absolute inset-0", className)}>
+      <div className={cn("relative w-full", className)}>
         <img
           src={images[0]}
           alt="Hero"
-          className="w-full h-full object-cover object-center"
+          className={imgClass}
           loading="eager"
           fetchPriority="high"
           sizes="100vw"
         />
-        {/* Single dot indicator */}
-        <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-20">
-          <span className="w-2.5 h-2.5 rounded-full bg-secondary-foreground scale-125" />
+        <div className="absolute bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 flex gap-2 z-20">
+          <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-secondary-foreground scale-125" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className={cn("absolute inset-0", className)}>
-      <div ref={emblaRef} className="overflow-hidden h-full">
-        <div className="flex h-full">
+    <div className={cn("relative w-full", className)}>
+      <div ref={emblaRef} className="overflow-hidden w-full">
+        <div className="flex">
           {images.map((img, i) => (
-            <div key={i} className="flex-[0_0_100%] min-w-0 h-full">
+            <div key={i} className="flex-[0_0_100%] min-w-0">
               <img
                 src={img}
                 alt={`Slide ${i + 1}`}
-                className="w-full h-full object-cover object-center"
+                className={imgClass}
                 loading={i === 0 ? "eager" : "lazy"}
                 sizes="100vw"
               />
@@ -74,13 +75,13 @@ export function HeroCarousel({ images, className }: Props) {
         </div>
       </div>
       {/* Navigation Dots — inside the image area */}
-      <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-20">
+      <div className="absolute bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 flex gap-2 z-20">
         {images.map((_, i) => (
           <button
             key={i}
             onClick={() => scrollTo(i)}
             className={cn(
-              "w-2.5 h-2.5 rounded-full transition-all duration-300",
+              "w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full transition-all duration-300",
               i === selectedIndex
                 ? "bg-secondary-foreground scale-125"
                 : "bg-secondary-foreground/50 hover:bg-secondary-foreground/75"
