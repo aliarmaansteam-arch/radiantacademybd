@@ -60,6 +60,12 @@ export default function AdminLandingEditor() {
       site_name: siteSettings.site_name || "",
       site_name_bn: siteSettings.site_name_bn || "",
       logo_url: siteSettings.logo_url || "",
+      courses_heading: (siteSettings as any).courses_heading || "Our Courses",
+      courses_heading_bn: (siteSettings as any).courses_heading_bn || "আমাদের কোর্সসমূহ",
+      courses_subtitle: (siteSettings as any).courses_subtitle || "",
+      courses_subtitle_bn: (siteSettings as any).courses_subtitle_bn || "",
+      team_heading: (siteSettings as any).team_heading || "Messages from Our Team",
+      team_heading_bn: (siteSettings as any).team_heading_bn || "আমাদের টিমের বার্তা",
     });
   }
 
@@ -74,8 +80,14 @@ export default function AdminLandingEditor() {
         site_name: heroForm.site_name,
         site_name_bn: heroForm.site_name_bn,
         logo_url: heroForm.logo_url,
+        courses_heading: heroForm.courses_heading,
+        courses_heading_bn: heroForm.courses_heading_bn,
+        courses_subtitle: heroForm.courses_subtitle,
+        courses_subtitle_bn: heroForm.courses_subtitle_bn,
+        team_heading: heroForm.team_heading,
+        team_heading_bn: heroForm.team_heading_bn,
         updated_at: new Date().toISOString(),
-      }).eq("id", siteSettings.id);
+      } as any).eq("id", siteSettings.id);
       if (error) throw error;
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["site_settings"] }); toast({ title: "Hero settings saved" }); },
@@ -184,6 +196,33 @@ export default function AdminLandingEditor() {
                   <div className="pt-2">
                     <Button onClick={() => saveHero.mutate()} disabled={saveHero.isPending}>
                       {saveHero.isPending ? "Saving..." : "Save Hero Settings"}
+                    </Button>
+                  </div>
+                </>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader><CardTitle className="flex items-center gap-2"><Type className="h-5 w-5" />Section Headings (H2)</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
+              {heroForm && (
+                <>
+                  <BilingualInput label="Courses Section Heading" value={heroForm.courses_heading} valueBn={heroForm.courses_heading_bn}
+                    onChange={v => setHeroForm((p: any) => ({ ...p, courses_heading: v }))}
+                    onChangeBn={v => setHeroForm((p: any) => ({ ...p, courses_heading_bn: v }))}
+                    placeholder="Our Courses" />
+                  <BilingualInput label="Courses Section Subtitle" value={heroForm.courses_subtitle} valueBn={heroForm.courses_subtitle_bn}
+                    onChange={v => setHeroForm((p: any) => ({ ...p, courses_subtitle: v }))}
+                    onChangeBn={v => setHeroForm((p: any) => ({ ...p, courses_subtitle_bn: v }))}
+                    type="textarea" placeholder="Description below the courses heading" />
+                  <BilingualInput label="Team Messages Heading" value={heroForm.team_heading} valueBn={heroForm.team_heading_bn}
+                    onChange={v => setHeroForm((p: any) => ({ ...p, team_heading: v }))}
+                    onChangeBn={v => setHeroForm((p: any) => ({ ...p, team_heading_bn: v }))}
+                    placeholder="Messages from Our Team" />
+                  <div className="pt-2">
+                    <Button onClick={() => saveHero.mutate()} disabled={saveHero.isPending}>
+                      {saveHero.isPending ? "Saving..." : "Save Section Headings"}
                     </Button>
                   </div>
                 </>
