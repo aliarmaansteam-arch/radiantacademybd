@@ -19,6 +19,8 @@ const ContactPage = lazy(() => import("@/pages/ContactPage"));
 const DynamicPage = lazy(() => import("@/pages/DynamicPage"));
 const TeamMessagesPage = lazy(() => import("@/pages/TeamMessagesPage"));
 const CourseDetailsPage = lazy(() => import("@/pages/CourseDetailsPage"));
+const FaqPage = lazy(() => import("@/pages/FaqPage"));
+const NoticePage = lazy(() => import("@/pages/NoticePage"));
 const LoginPage = lazy(() => import("@/pages/LoginPage"));
 const RegisterPage = lazy(() => import("@/pages/RegisterPage"));
 
@@ -62,6 +64,8 @@ const AdminCRM = lazyAdmin("AdminCRM");
 const AdminCommunication = lazyAdmin("AdminCommunication");
 const AdminTextMessages = lazyAdmin("AdminTextMessages");
 const AdminCourseCategories = lazyAdmin("AdminCourseCategories");
+const AdminFaq = lazyAdmin("AdminFaq");
+const AdminContactSettings = lazyAdmin("AdminContactSettings");
 const AdminAuthPage = lazy(() => import("@/pages/admin/AdminAuthPage"));
 
 const queryClient = new QueryClient({
@@ -102,6 +106,8 @@ const App = () => (
                 <Route path="/courses/:id" element={<CourseDetailsPage />} />
                 <Route path="/pages/:slug" element={<DynamicPage />} />
                 <Route path="/team-messages" element={<TeamMessagesPage />} />
+                <Route path="/faq" element={<FaqPage />} />
+                <Route path="/notices" element={<NoticePage />} />
               </Route>
 
               {/* Auth */}
@@ -145,6 +151,8 @@ const App = () => (
                 <Route path="communication" element={<AdminCommunication />} />
                 <Route path="text-messages" element={<AdminTextMessages />} />
                 <Route path="auth-page" element={<AdminAuthPage />} />
+                <Route path="faq" element={<AdminFaq />} />
+                <Route path="contact-settings" element={<AdminContactSettings />} />
               </Route>
 
               <Route path="*" element={<NotFound />} />
