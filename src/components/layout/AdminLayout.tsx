@@ -5,7 +5,7 @@ import {
   LayoutDashboard, FileText, Link2, Globe, Settings, Image, MessageSquare,
   Users, GraduationCap, UserCheck, Mail, BookOpen, Award, Calendar, ClipboardCheck,
   Bell, Receipt, DollarSign, Package, HelpCircle, MessageCircle, Menu, X, LogOut,
-  ChevronDown, ArrowLeft, Send
+  ChevronDown, ArrowLeft, Send, Phone
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -32,6 +32,8 @@ const adminNavGroups: NavGroup[] = [
       { label: "Social Links", path: "/ra-admin/social-links", icon: Globe },
       { label: "Site Settings", path: "/ra-admin/site-settings", icon: Settings },
       { label: "Static Pages", path: "/ra-admin/static-pages", icon: FileText },
+      { label: "FAQ", path: "/ra-admin/faq", icon: HelpCircle },
+      { label: "Contact Settings", path: "/ra-admin/contact-settings", icon: Phone },
       { label: "Messages", path: "/ra-admin/messages", icon: MessageSquare },
     ],
   },

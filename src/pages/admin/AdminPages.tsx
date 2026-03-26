@@ -20,3 +20,5 @@ export { default as AdminCRM } from "./AdminCRM";
 export { default as AdminCommunication } from "./AdminCommunication";
 export { default as AdminTextMessages } from "./AdminTextMessages";
 export { default as AdminCourseCategories } from "./AdminCourseCategories";
+export { default as AdminFaq } from "./AdminFaq";
+export { default as AdminContactSettings } from "./AdminContactSettings";

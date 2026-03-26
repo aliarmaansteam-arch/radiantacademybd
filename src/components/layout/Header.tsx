@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Menu, X, GraduationCap, LayoutDashboard, LogOut } from "lucide-react";
+import { Menu, X, GraduationCap, LayoutDashboard, LogOut, Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LanguageToggle } from "@/components/LanguageToggle";
@@ -39,6 +39,15 @@ export function Header() {
     },
   });
 
+  const { data: noticeCount } = useQuery({
+    queryKey: ["notice_count"],
+    queryFn: async () => {
+      const { count } = await supabase.from("notices").select("*", { count: "exact", head: true }).eq("is_active", true);
+      return count || 0;
+    },
+    refetchInterval: 60000,
+  });
+
   const visibleLinks = (navLinks || []).filter((l: any) => l.is_visible);
   const banglaEnabled = (siteSettings as any)?.bangla_enabled ?? true;
 
@@ -68,6 +77,14 @@ export function Header() {
         <DesktopCategoryNav links={visibleLinks} />
 
         <div className="hidden md:flex items-center gap-2">
+          <Link to="/notices" className="relative p-2 rounded-lg hover:bg-muted transition-colors" aria-label="Notices">
+            <Bell className="h-5 w-5 text-muted-foreground" />
+            {(noticeCount ?? 0) > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 bg-destructive text-destructive-foreground text-[10px] font-bold rounded-full h-4 min-w-[1rem] flex items-center justify-center px-1">
+                {noticeCount}
+              </span>
+            )}
+          </Link>
           {banglaEnabled && <LanguageToggle />}
           <ThemeToggle />
           {user ? (
@@ -96,6 +113,14 @@ export function Header() {
         </div>
 
         <div className="flex md:hidden items-center gap-2">
+          <Link to="/notices" className="relative p-2 rounded-lg hover:bg-muted transition-colors" aria-label="Notices">
+            <Bell className="h-4 w-4 text-muted-foreground" />
+            {(noticeCount ?? 0) > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 bg-destructive text-destructive-foreground text-[10px] font-bold rounded-full h-4 min-w-[1rem] flex items-center justify-center px-1">
+                {noticeCount}
+              </span>
+            )}
+          </Link>
           {banglaEnabled && <LanguageToggle />}
           <ThemeToggle />
           <Button variant="ghost" size="icon" onClick={() => setMobileOpen(!mobileOpen)}>
