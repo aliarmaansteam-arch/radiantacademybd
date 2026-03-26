@@ -164,15 +164,58 @@ export default function LandingPage() {
 
             <div className="flex flex-col sm:flex-row items-center gap-4 mb-8 text-3xl">
               <div className="flex gap-2 overflow-x-auto pb-2 sm:pb-0 sm:flex-wrap justify-start sm:justify-center no-scrollbar">
-                {categoryNames.map(cat => (
+              <div className="flex flex-col items-start sm:items-center gap-2 w-full">
+                <div className="flex gap-2 overflow-x-auto pb-2 sm:pb-0 sm:flex-wrap justify-start sm:justify-center no-scrollbar">
                   <button
-                    key={cat}
-                    onClick={() => setSelectedCategory(cat)}
-                    className={`nav-pill ${selectedCategory === cat ? "nav-pill-active" : ""} ${bn ? "font-bangla" : ""}`}
+                    onClick={() => { setSelectedCategory("All"); setExpandedParent(null); }}
+                    className={`nav-pill ${selectedCategory === "All" ? "nav-pill-active" : ""} ${bn ? "font-bangla" : ""}`}
                   >
-                    {cat === "All" ? (bn ? "সকল" : "All") : cat}
+                    {bn ? "সকল" : "All"}
                   </button>
-                ))}
+                  {parentCategories.map((cat: any) => {
+                    const catName = t(cat.name, cat.name_bn);
+                    const isExpanded = expandedParent === cat.id;
+                    const children = getChildren(cat.id);
+                    const hasChildren = children.length > 0;
+                    return (
+                      <button
+                        key={cat.id}
+                        onClick={() => {
+                          if (hasChildren) {
+                            setExpandedParent(isExpanded ? null : cat.id);
+                            setSelectedCategory(catName);
+                          } else {
+                            setSelectedCategory(catName);
+                            setExpandedParent(null);
+                          }
+                        }}
+                        aria-expanded={hasChildren ? isExpanded : undefined}
+                        className={`nav-pill inline-flex items-center gap-1 ${selectedCategory === catName ? "nav-pill-active" : ""} ${bn ? "font-bangla" : ""}`}
+                      >
+                        {catName}
+                        {hasChildren && (
+                          <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} aria-hidden />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+                {expandedParent && (
+                  <div className="flex gap-2 overflow-x-auto pb-2 sm:pb-0 sm:flex-wrap justify-start sm:justify-center no-scrollbar animate-in slide-in-from-top-2 duration-150">
+                    {getChildren(expandedParent).map((sub: any) => {
+                      const subName = t(sub.name, sub.name_bn);
+                      return (
+                        <button
+                          key={sub.id}
+                          onClick={() => setSelectedCategory(subName)}
+                          className={`nav-pill text-sm ${selectedCategory === subName ? "nav-pill-active" : ""} ${bn ? "font-bangla" : ""}`}
+                        >
+                          {subName}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
               <div className="relative w-full sm:w-64 ml-auto">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
