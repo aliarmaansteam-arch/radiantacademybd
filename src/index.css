@@ -1,82 +1,19 @@
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&display=swap');
 
-/* ─── Li Ador Noirrit: scoped strictly to Bengali Unicode range ─── */
+/* ─── Ekushey: scoped strictly to Bengali Unicode range ─── */
 @font-face {
-  font-family: 'Ador Noirrit';
-  src: url('/fonts/Li_Ador_Noirrit_A-V1_ExtraLight.ttf') format('truetype');
-  font-weight: 200;
+  font-family: 'Ekushey Bengali';
+  src: url('/fonts/Li_Mehdi_Ekushey_Unicode.ttf') format('truetype');
+  font-weight: normal;
   font-style: normal;
   font-display: swap;
   unicode-range: U+0980-U+09FF, U+200C-U+200D, U+09F0-U+09FA;
 }
+
 @font-face {
-  font-family: 'Ador Noirrit';
-  src: url('/fonts/Li_Ador_Noirrit_A-V1_ExtraLight_Italic.ttf') format('truetype');
-  font-weight: 200;
-  font-style: italic;
-  font-display: swap;
-  unicode-range: U+0980-U+09FF, U+200C-U+200D, U+09F0-U+09FA;
-}
-@font-face {
-  font-family: 'Ador Noirrit';
-  src: url('/fonts/Li_Ador_Noirrit_A-V1_Light.ttf') format('truetype');
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0980-U+09FF, U+200C-U+200D, U+09F0-U+09FA;
-}
-@font-face {
-  font-family: 'Ador Noirrit';
-  src: url('/fonts/Li_Ador_Noirrit_A-V1_Light_Italic.ttf') format('truetype');
-  font-weight: 300;
-  font-style: italic;
-  font-display: swap;
-  unicode-range: U+0980-U+09FF, U+200C-U+200D, U+09F0-U+09FA;
-}
-@font-face {
-  font-family: 'Ador Noirrit';
-  src: url('/fonts/Li_Ador_Noirrit_A-V1_Regular.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0980-U+09FF, U+200C-U+200D, U+09F0-U+09FA;
-}
-@font-face {
-  font-family: 'Ador Noirrit';
-  src: url('/fonts/Li_Ador_Noirrit_A-V1_Italic.ttf') format('truetype');
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-  unicode-range: U+0980-U+09FF, U+200C-U+200D, U+09F0-U+09FA;
-}
-@font-face {
-  font-family: 'Ador Noirrit';
-  src: url('/fonts/Li_Ador_Noirrit_A-V1_SemiBold.ttf') format('truetype');
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0980-U+09FF, U+200C-U+200D, U+09F0-U+09FA;
-}
-@font-face {
-  font-family: 'Ador Noirrit';
-  src: url('/fonts/Li_Ador_Noirrit_A-V1_SemiBold_Italic.ttf') format('truetype');
-  font-weight: 600;
-  font-style: italic;
-  font-display: swap;
-  unicode-range: U+0980-U+09FF, U+200C-U+200D, U+09F0-U+09FA;
-}
-@font-face {
-  font-family: 'Ador Noirrit';
-  src: url('/fonts/Li_Ador_Noirrit_A-V1_Bold.ttf') format('truetype');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0980-U+09FF, U+200C-U+200D, U+09F0-U+09FA;
-}
-@font-face {
-  font-family: 'Ador Noirrit';
-  src: url('/fonts/Li_Ador_Noirrit_A-V1_Bold_Italic.ttf') format('truetype');
-  font-weight: 700;
+  font-family: 'Ekushey Bengali';
+  src: url('/fonts/Li_Mehdi_Ekushey_Unicode_Italic.ttf') format('truetype');
+  font-weight: normal;
   font-style: italic;
   font-display: swap;
   unicode-range: U+0980-U+09FF, U+200C-U+200D, U+09F0-U+09FA;
@@ -130,10 +67,6 @@
     /* Admin-controllable font sizes (overridden at runtime via JS) */
     --font-size-en: 18px;
     --font-size-bn: 20px;
-
-    /* Admin-controllable Bangla font weights */
-    --bn-body-weight: 400;
-    --bn-heading-weight: 600;
 
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 200 18% 26%;
@@ -201,9 +134,9 @@
 
   /*
    * ENGLISH BASE — serif sitewide.
-   * "Ador Noirrit" is listed but its @font-face unicode-range
-   * restricts it to Bengali glyphs only, so Latin/ASCII characters
-   * NEVER render in Ador Noirrit.
+   * Georgia is the primary serif; Ekushey Bengali is listed but
+   * its @font-face unicode-range restricts it to Bengali glyphs only,
+   * so Latin/ASCII characters NEVER render in Ekushey.
    */
   body {
     @apply bg-background text-foreground antialiased;
@@ -228,9 +161,9 @@
 
   /*
    * BANGLA MODE — when .lang-bn is on <html>:
-   * - Prepend "Ador Noirrit" so Bengali glyphs use it (unicode-range scoped)
+   * - Prepend "Ekushey Bengali" so Bengali glyphs use it (unicode-range scoped)
    * - Latin/ASCII characters still fall through to Georgia (serif)
-   * - Body text uses --bn-body-weight (default 400 = Regular)
+   * - Normalize line-height to prevent layout inflation
    */
   .lang-bn,
   .lang-bn *,
@@ -239,8 +172,7 @@
   .lang-bn textarea,
   .lang-bn select,
   .lang-bn a {
-    font-family: "Ador Noirrit", Georgia, "Times New Roman", serif !important;
-    font-weight: var(--bn-body-weight);
+    font-family: "Ekushey Bengali", Georgia, "Times New Roman", serif !important;
     line-height: 1.6;
     letter-spacing: normal;
   }
@@ -252,24 +184,21 @@
     }
   }
 
-  /* Headings in Bangla mode use --bn-heading-weight (default 600 = SemiBold) */
+  /* Headings in Bangla mode keep Playfair for English heading chars */
   .lang-bn h1, .lang-bn h2, .lang-bn h3, .lang-bn h4, .lang-bn h5, .lang-bn h6 {
-    font-family: "Ador Noirrit", "Playfair Display", Georgia, serif !important;
-    font-weight: var(--bn-heading-weight);
+    font-family: "Ekushey Bengali", "Playfair Display", Georgia, serif !important;
   }
 
   /* Explicit bangla text class for mixed-content blocks */
   .bangla-text,
   .font-bangla {
-    font-family: "Ador Noirrit", Georgia, serif !important;
-    font-weight: var(--bn-body-weight);
+    font-family: "Ekushey Bengali", Georgia, serif !important;
     line-height: 1.7 !important;
   }
 
   h1.font-bangla, h2.font-bangla, h3.font-bangla, h4.font-bangla,
   .font-bangla h1, .font-bangla h2, .font-bangla h3, .font-bangla h4 {
     font-size: inherit;
-    font-weight: var(--bn-heading-weight);
   }
 
   /*

@@ -16,7 +16,7 @@ export default {
       fontFamily: {
         sans: ["Georgia", "Times New Roman", "serif"],
         display: ["Playfair Display", "Georgia", "serif"],
-        bangla: ["Ador Noirrit", "Georgia", "serif"],
+        bangla: ["Ekushey Bengali", "Georgia", "serif"],
       },
       colors: {
         border: "hsl(var(--border))",

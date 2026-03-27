@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -20,14 +21,6 @@ const FONT_SIZE_OPTIONS = [
   { value: "24px", label: "24px — XX-Large" },
 ];
 
-const BN_WEIGHT_OPTIONS = [
-  { value: "200", label: "ExtraLight (200)" },
-  { value: "300", label: "Light (300)" },
-  { value: "400", label: "Regular (400)" },
-  { value: "600", label: "SemiBold (600)" },
-  { value: "700", label: "Bold (700)" },
-];
-
 export default function AdminSiteSettings() {
   const { toast } = useToast();
   const qc = useQueryClient();
@@ -38,8 +31,6 @@ export default function AdminSiteSettings() {
     bangla_enabled: true,
     font_size_en: "18px",
     font_size_bn: "20px",
-    bn_body_weight: "400",
-    bn_heading_weight: "600",
   });
 
   const { data, isLoading } = useQuery({
@@ -51,20 +42,15 @@ export default function AdminSiteSettings() {
   });
 
   useEffect(() => {
-    if (data) {
-      const d = data as any;
-      setForm({
-        site_name: d.site_name || "", site_name_bn: d.site_name_bn || "",
-        logo_url: d.logo_url || "",
-        welcome_title: d.welcome_title || "", welcome_title_bn: d.welcome_title_bn || "",
-        welcome_subtitle: d.welcome_subtitle || "", welcome_subtitle_bn: d.welcome_subtitle_bn || "",
-        bangla_enabled: d.bangla_enabled ?? true,
-        font_size_en: d.font_size_en || "18px",
-        font_size_bn: d.font_size_bn || "20px",
-        bn_body_weight: d.bn_body_weight || "400",
-        bn_heading_weight: d.bn_heading_weight || "600",
-      });
-    }
+    if (data) setForm({
+      site_name: data.site_name || "", site_name_bn: (data as any).site_name_bn || "",
+      logo_url: data.logo_url || "",
+      welcome_title: data.welcome_title || "", welcome_title_bn: (data as any).welcome_title_bn || "",
+      welcome_subtitle: data.welcome_subtitle || "", welcome_subtitle_bn: (data as any).welcome_subtitle_bn || "",
+      bangla_enabled: (data as any).bangla_enabled ?? true,
+      font_size_en: (data as any).font_size_en || "18px",
+      font_size_bn: (data as any).font_size_bn || "20px",
+    });
   }, [data]);
 
   const mutation = useMutation({
@@ -85,7 +71,6 @@ export default function AdminSiteSettings() {
         <h1 className="font-display text-2xl font-bold">Site Settings</h1>
         <p className="text-sm text-muted-foreground">Manage site name, logo, welcome text, and typography</p>
       </div>
-
       <Card>
         <CardHeader><CardTitle>General Settings</CardTitle></CardHeader>
         <CardContent>
@@ -111,7 +96,7 @@ export default function AdminSiteSettings() {
         <CardContent>
           <form onSubmit={e => { e.preventDefault(); mutation.mutate(); }} className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Control the base font size for desktop/laptop screens (≥ 1024px). English uses Georgia (serif), Bangla uses Li Ador Noirrit.
+              Control the base font size for desktop/laptop screens (≥ 1024px). English uses Georgia (serif), Bangla uses Ekushey.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -136,43 +121,11 @@ export default function AdminSiteSettings() {
                     ))}
                   </SelectContent>
                 </Select>
-                <p className="text-xs text-muted-foreground mt-1">Font: Li Ador Noirrit (Bengali only)</p>
+                <p className="text-xs text-muted-foreground mt-1">Font: Ekushey (Bengali only)</p>
               </div>
             </div>
-
-            <div className="border-t pt-4">
-              <Label className="text-base font-medium">Bangla Font Weights</Label>
-              <p className="text-sm text-muted-foreground mb-3">
-                Choose weight for Bangla body text and headings separately.
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <Label>Body Text Weight</Label>
-                  <Select value={form.bn_body_weight} onValueChange={v => setForm(p => ({ ...p, bn_body_weight: v }))}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {BN_WEIGHT_OPTIONS.map(o => (
-                        <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label>Heading Weight</Label>
-                  <Select value={form.bn_heading_weight} onValueChange={v => setForm(p => ({ ...p, bn_heading_weight: v }))}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {BN_WEIGHT_OPTIONS.map(o => (
-                        <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-            </div>
-
             <div className="rounded-lg border border-info/30 bg-info/5 p-3 text-sm text-muted-foreground">
-              <strong>Preview:</strong> English text at <strong>{form.font_size_en}</strong>, Bangla text at <strong>{form.font_size_bn}</strong> on screens ≥ 1024px. Bangla body weight: <strong>{form.bn_body_weight}</strong>, heading weight: <strong>{form.bn_heading_weight}</strong>.
+              <strong>Preview:</strong> English text at <strong>{form.font_size_en}</strong>, Bangla text at <strong>{form.font_size_bn}</strong> on screens ≥ 1024px. Mobile sizes remain at browser default (16px).
             </div>
             <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? "Saving..." : "Save Typography"}</Button>
           </form>
