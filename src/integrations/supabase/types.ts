@@ -1045,6 +1045,8 @@ export type Database = {
       site_settings: {
         Row: {
           bangla_enabled: boolean
+          bn_body_weight: string | null
+          bn_heading_weight: string | null
           contact_address: string | null
           contact_address_bn: string | null
           contact_email: string | null
@@ -1080,6 +1082,8 @@ export type Database = {
         }
         Insert: {
           bangla_enabled?: boolean
+          bn_body_weight?: string | null
+          bn_heading_weight?: string | null
           contact_address?: string | null
           contact_address_bn?: string | null
           contact_email?: string | null
@@ -1115,6 +1119,8 @@ export type Database = {
         }
         Update: {
           bangla_enabled?: boolean
+          bn_body_weight?: string | null
+          bn_heading_weight?: string | null
           contact_address?: string | null
           contact_address_bn?: string | null
           contact_email?: string | null
