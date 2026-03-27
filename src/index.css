@@ -148,6 +148,20 @@
     overflow-x: hidden;
   }
 
+  /* Mobile: smaller base */
+  @media (max-width: 639px) {
+    body {
+      font-size: 14px;
+    }
+  }
+
+  /* Tablet */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    body {
+      font-size: 16px;
+    }
+  }
+
   /* Desktop / laptop font size bump for English */
   @media (min-width: 1024px) {
     body {
@@ -175,6 +189,20 @@
     font-family: "Ekushey Bengali", Georgia, "Times New Roman", serif !important;
     line-height: 1.6;
     letter-spacing: normal;
+  }
+
+  /* Mobile Bangla */
+  @media (max-width: 639px) {
+    .lang-bn {
+      font-size: 15px;
+    }
+  }
+
+  /* Tablet Bangla */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .lang-bn {
+      font-size: 17px;
+    }
   }
 
   /* Desktop font size for Bangla mode */
